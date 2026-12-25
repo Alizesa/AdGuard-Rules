@@ -169,12 +169,13 @@ https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/refined/longtail-le
   这时细化版覆盖会略宽于原订阅。当前列表中符合条件的根只有
   `tanx.com`、`alimama.com` 等少数几个。
 
-## 手动补充订阅（supplement）
+## 补充订阅（supplement，core + new 的缺口补丁）
 
-`supplement.txt` 是仓库作者本人在 AdGuard 活动日志里手动添加的严格
-拦截规则（整域名封锁、按 App 限定等），不在 anti-AD 订阅内，由 Muse
-单独维护，作为细化订阅 core + longtail-new 的补充：只订 core + new 时
-会漏掉的拦截，有一部分靠这里兜住。
+只订细化订阅 core + longtail-new 时，相对于原订阅会漏掉 longtail-legacy
+里实际命中的那一小部分。`supplement.txt` 就是这部分缺口的补丁：从
+作者的 AdGuard 活动日志中提取**确实命中过的 legacy 规则**，由 Muse
+单独维护。订 core + new + supplement，效果接近原订阅，但加载量只有
+约 6,600 条。
 
 订阅地址：
 
@@ -184,14 +185,14 @@ https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/supplement.txt
 
 说明：
 
-- 规则来源是作者的 AdGuard 活动日志，首版 115 条（2026-12-25 日志中
-  命中的手动规则）；日志里没命中的手动规则不在其中，清单随后续日志
-  逐步补全。
-- 维护方式：作者定期把 AdGuard 日志邮件发给 Muse，Muse 比对后更新
-  本文件（新增并入、失效移除、与订阅重叠标注），不改动任何代码与
-  流水线。
-- 这是高度个人化的规则集（针对作者常用 App 的广告与追踪域名），
-  其他人订阅前请自行评估，可能误伤正常功能。
+- 本文件**不包含**作者手动添加的严格规则（那些只留在作者自己的
+  AdGuard 里）；内容全部来自原订阅的 legacy 分档，是其子集。
+- 首版 4 条（2026-12-25 约 12 小时日志中命中的 legacy 规则）；
+  维护方式：作者定期把 AdGuard 日志邮件发给 Muse，Muse 从日志中
+  提取新的 legacy 命中并入、长期未命中的提出移除，不改动任何代码
+  与流水线。
+- 缺口大小取决于个人使用习惯，本文件按作者设备命中情况维护，
+  其他人参考意义有限。
 
 ## 手动运行
 
