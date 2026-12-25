@@ -31,18 +31,19 @@ https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/antiad-deduped.txt
 
 `anti-AD`（[anti-ad.net](https://anti-ad.net/)）本质上是一个域名黑名单（全部是 `||域名^`
 无修饰符规则）。如果你同时启用了 AdGuard 官方过滤器（基础、防跟踪、移动广告、中文等），
-其中约 **41%** 的域名其实已经被 AdGuard 官方过滤器覆盖了，属于冗余规则。
+其中约 **74%** 的域名其实已经被 AdGuard 官方过滤器覆盖了（含 AdGuard DNS 过滤器），
+属于冗余规则。
 
 本项目通过 GitHub Actions 每天自动：
 
 1. 拉取最新 `https://anti-ad.net/adguard.txt`（anti-AD 的 AdGuard 专用版本）；
-2. 拉取 7 个 AdGuard 官方优化过滤器（与 App 内启用集保持一致）；
+2. 拉取 7 个 AdGuard 官方优化过滤器 + AdGuard DNS 过滤器（与 App 内启用集保持一致）；
 3. 保守去重，生成 `antiad-deduped.txt`；
-4. 把去重后的规则拆成 4 个细化订阅（`refined/*.txt`，见下文「细化订阅」），
+4. 把去重后的规则拆成 3 个细化订阅（`refined/*.txt`，见下文「细化订阅」），
    并维护首见状态 `first-seen.json`；
 5. 有变化时自动提交回本仓库并部署到 GitHub Pages。
 
-去重后列表从 ~104,000 条降到 ~61,000 条，下载 / 编译 / 内存占用明显减小。
+去重后列表从 ~104,000 条降到 ~27,000 条，下载 / 编译 / 内存占用明显减小。
 另有一个每周运行一次的 workflow（`prune-dead.yml`）做死域名裁剪，见下文。
 
 ## ⚠️ 重要：必须保持这些 AdGuard 官方过滤器启用
@@ -55,6 +56,7 @@ https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/antiad-deduped.txt
 | 2  | AdGuard 基础过滤器 |
 | 3  | AdGuard 防跟踪保护过滤器 |
 | 11 | AdGuard 移动广告过滤器 |
+| 15 | AdGuard DNS 过滤器（App：DNS 过滤 → DNS 过滤器，需开启 DNS 过滤模块） |
 | 19 | AdGuard 弹窗过滤器 |
 | 20 | AdGuard 移动拦截程序横幅广告过滤器 |
 | 21 | AdGuard 其他恼人广告过滤器 |
@@ -96,36 +98,35 @@ anti-AD 是多年积累的列表，其中一部分域名早已失效（NXDOMAIN�
 
 原订阅不变。另有一组细化订阅，把去重后的规则拆开按需订——大部分规则
 在单台设备上从未命中，却全部被加载，拆开可以减少 AdGuard 的内存与
-编译负担。拆分是无重叠、全覆盖的：四个细化文件合并后与原订阅**逐条
+编译负担。拆分是无重叠、全覆盖的：三个细化文件合并后与原订阅**逐条
 一致**（父域名合并默认关闭）。
 
 | 订阅 | 内容 | 约条数 |
 | --- | --- | --- |
-| [core](https://alizesa.github.io/AdGuard-Rules/refined/core.txt) | 能认出归属的规则：广告 SDK、归因、统计追踪、网站广告子域名、大厂子域名、CDN 托管，及 @@ 例外 | 4,700 |
-| [longtail-recent](https://alizesa.github.io/AdGuard-Rules/refined/longtail-recent.txt) | 近 90 天内新出现在 anti-AD 的未知归属域名，大概率正在投放 | 7,000 |
-| [longtail-cheap-tld](https://alizesa.github.io/AdGuard-Rules/refined/longtail-cheap-tld.txt) | 未知归属的廉价 gTLD 域名（.site/.online/.space/.website） | 15,600 |
-| [longtail-legacy](https://alizesa.github.io/AdGuard-Rules/refined/longtail-legacy.txt) | 其余长期存在的未知归属域名 | 34,100 |
+| [core](https://alizesa.github.io/AdGuard-Rules/refined/core.txt) | 能认出归属的规则：广告 SDK、归因、统计追踪、网站广告子域名、大厂子域名、CDN 托管，及 @@ 例外 | 4,300 |
+| [longtail-new](https://alizesa.github.io/AdGuard-Rules/refined/longtail-new.txt) | 首见日期晚于 bootstrap（2026-08-12）的未知归属域名，大概率是新增投放；单调分层，不会随年龄掉出 | 2,200 |
+| [longtail-legacy](https://alizesa.github.io/AdGuard-Rules/refined/longtail-legacy.txt) | 首见日期即 bootstrap 的未知归属域名（真实年龄未知，大概率较老） | 20,400 |
 
 备用地址（GitHub raw，永远实时）把 `https://alizesa.github.io/AdGuard-Rules/`
 换成 `https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/` 即可
 （例如 `.../main/refined/core.txt`）。
 
-推荐的最小组合是 **core + longtail-recent**（约 1.15 万条，比原订阅
-少约八成）；有广告漏出再逐个补订另外两个。四个全订等于原订阅。
+推荐的最小组合是 **core + longtail-new**（约 6,500 条，比原订阅
+少约 76%）；有广告漏出再补订 longtail-legacy。三个全订等于原订阅。
 
 说明：
 
-- 分类靠词典加启发式（`scripts/classify.py`），去重后有名 SDK 域名
-  大多已被官方过滤器覆盖，剩余长尾按归属分不出来，所以长尾改按
-  「首次出现时间」（`first-seen.json`，由 git 历史回溯 + 每日维护）
-  和 TLD 特征分层。
+- 分类靠词典加启发式（`scripts/classify.py`）。加入 AdGuard DNS 过滤器
+  作为去重基准后，原本占比最大的廉价 TLD（.site/.online/.space/.website）
+  几乎全部被覆盖，因此取消了 cheap-tld 桶；剩余长尾只按「首次出现时间」
+  （`first-seen.json`，由 git 历史回溯 + 每日维护）分成 new / legacy。
+- `longtail-new` 是**单调**分层：首见日期晚于 bootstrap 日期的未知归属
+  域名永远留在 new，不会像滚动 90 天窗口那样每天漏出一批。
 - 默认**不做父域名合并**，细化文件是原订阅的精确拆分。需要更紧凑时
   可手动加 `--merge-threshold 5`：只合并分类为 sdk/tracking 的根域名下
   ≥5 条子域名规则（未知归属、大厂、CDN、归因根域名一律不合并），
   这时细化版覆盖会略宽于原订阅。当前列表中符合条件的根只有
   `tanx.com`、`alimama.com` 等少数几个。
-- 廉价 gTLD 优先于新近程度分层：新出现的 .site 等域名也进
-  longtail-cheap-tld，不订它就一并放弃这类新域名。
 
 ## 手动运行
 

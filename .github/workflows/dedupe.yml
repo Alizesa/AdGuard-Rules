@@ -34,6 +34,9 @@ jobs:
             curl -fsSL --retry 3 --max-time 120 -o "lists/adguard_${id}.txt" \
               "https://filters.adtidy.org/android/filters/${id}_optimized.txt"
           done
+          # AdGuard DNS filter (App: DNS filtering -> DNS filters -> AdGuard DNS filter)
+          curl -fsSL --retry 3 --max-time 120 -o lists/adguard_15.txt \
+            https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt
           wc -l lists/*.txt
 
       - name: Run deduplication

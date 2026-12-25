@@ -11,19 +11,19 @@ Partition (precedence order, disjoint and exhaustive):
   core.txt             identifiable rules: ad SDKs, attribution, tracking,
                        website ad subdomains, big-platform subdomains,
                        CDN-hosted, plus @@ exceptions and other lines
-  longtail-cheap-tld.txt
-                       unknown-owner domains on cheap ad-farm gTLDs
-                       (.site/.online/.space/.website, ~25% of the list)
-  longtail-recent.txt  unknown-owner domains first seen upstream within
-                       the last --recent-days (default 90) - likely active
-  longtail-legacy.txt  the rest: long-standing unknown-owner domains
+  longtail-new.txt     unknown-owner domains first seen after the bootstrap
+                       date (--bootstrap-date, default 2026-08-12) - likely
+                       active; monotonic, so a domain never falls out of this
+                       bucket as it ages
+  longtail-legacy.txt  the rest: unknown-owner domains whose first-seen date
+                       is the bootstrap date (real age unknown, likely old)
 
-Suggested minimal setup: core + longtail-recent. Add the other two only
-if ads slip through.
+Suggested minimal setup: core + longtail-new. Add longtail-legacy only if
+ads slip through.
 
 Parent merging is DISABLED by default (--merge-threshold 0): the refined
 files are an exact partition of the original rules, so subscribing to all
-four equals the original subscription. An optional compact mode
+three equals the original subscription. An optional compact mode
 (--merge-threshold N) collapses >= N subdomain rules under one root into a
 single parent rule, but only for roots classified as sdk/tracking (never
 for unknown-owner, big-platform, CDN or attribution roots), because
@@ -31,7 +31,7 @@ collapsing a shared root would block the whole domain.
 
 First-seen state (first-seen.json) is maintained here: new domains get
 today's date, vanished domains are dropped (if one returns, it counts as
-recent again). The file is only rewritten when the domain set changes, so
+new again). The file is only rewritten when the domain set changes, so
 unchanged runs do not create churn commits. Bootstrap from git history
 once with:
     python scripts/build_refined.py --bootstrap
@@ -41,7 +41,7 @@ Usage:
     python scripts/build_refined.py [--list antiad-deduped.txt]
                                     [--state first-seen.json]
                                     [--outdir refined]
-                                    [--recent-days 90]
+                                    [--bootstrap-date 2026-08-12]
                                     [--merge-threshold 0]
 """
 
@@ -52,18 +52,17 @@ import os
 import re
 import subprocess
 import sys
-from collections import Counter, defaultdict
+from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from classify import CHEAP_TLDS, MERGE_EXCLUSIONS, classify, registrable
+from classify import MERGE_EXCLUSIONS, classify, registrable
 
 RE_BLOCK = re.compile(r"^\|\|([a-z0-9.\-]+)\^$")
 
 FILES = {
     "core": "identifiable rules (SDK/attribution/tracking/web/big-platform/CDN) + exceptions",
-    "longtail-cheap-tld": "unknown-owner domains on cheap ad-farm gTLDs (.site/.online/.space/.website)",
-    "longtail-recent": "unknown-owner domains first seen upstream recently (likely active)",
-    "longtail-legacy": "long-standing unknown-owner domains",
+    "longtail-new": "unknown-owner domains first seen after the bootstrap date (likely active)",
+    "longtail-legacy": "unknown-owner domains first seen at the bootstrap date (real age unknown)",
 }
 
 
@@ -85,24 +84,30 @@ def bootstrap_state(list_path, state_path):
             m = RE_BLOCK.match(raw.strip())
             if m and m.group(1) not in first_seen:
                 first_seen[m.group(1)] = day
-    write_state(state_path, first_seen)
+    bootstrap_day = out[0].split()[1]
+    write_state(state_path, first_seen, bootstrap=bootstrap_day)
     print(f"bootstrapped {len(first_seen)} first-seen dates "
-          f"from {len(out)} commits ({out[0].split()[1]} .. {out[-1].split()[1]})")
+          f"from {len(out)} commits ({bootstrap_day} .. {out[-1].split()[1]})")
 
 
-def write_state(state_path, domains, updated=None):
+def write_state(state_path, domains, updated=None, bootstrap=None):
     """Write first-seen state; skip the write when the domain map is unchanged."""
     if os.path.isfile(state_path):
         try:
             with open(state_path, encoding="utf-8") as f:
-                old = json.load(f).get("domains", {})
-            if old == domains:
+                data = json.load(f)
+            if bootstrap is None:
+                bootstrap = data.get("bootstrap")
+            if data.get("domains", {}) == domains and data.get("bootstrap") == bootstrap:
                 return False
         except ValueError:
             pass
     updated = updated or datetime.date.today().isoformat()
     with open(state_path, "w", encoding="utf-8", newline="\n") as f:
-        f.write('{\n "updated": "%s",\n "domains": {\n' % updated)
+        f.write('{\n "updated": "%s",\n' % updated)
+        if bootstrap:
+            f.write(' "bootstrap": "%s",\n' % bootstrap)
+        f.write(' "domains": {\n')
         items = sorted(domains.items())
         for i, (d, day) in enumerate(items):
             comma = "," if i < len(items) - 1 else ""
@@ -142,7 +147,11 @@ def main():
     parser.add_argument("--list", default="antiad-deduped.txt")
     parser.add_argument("--state", default="first-seen.json")
     parser.add_argument("--outdir", default="refined")
-    parser.add_argument("--recent-days", type=int, default=90)
+    parser.add_argument("--bootstrap-date", default=None,
+                        help="date (YYYY-MM-DD) before which first-seen dates are "
+                             "unknown; unknown-owner domains first seen after it "
+                             "go to longtail-new. Default: the bootstrap date "
+                             "recorded in first-seen.json, else 2026-08-12")
     parser.add_argument("--merge-threshold", type=int, default=0,
                         help="compact mode: collapse >= N subdomains into the "
                              "parent rule (only sdk/tracking roots); 0 = off")
@@ -184,31 +193,38 @@ def main():
     # --- first-seen state ----------------------------------------------------
     today = datetime.date.today()
     state = {}
+    bootstrap = None
     if os.path.isfile(args.state):
         with open(args.state, encoding="utf-8") as f:
-            state = json.load(f).get("domains", {})
+            data = json.load(f)
+            state = data.get("domains", {})
+            bootstrap = data.get("bootstrap")
     else:
         print("WARNING: no first-seen state - run --bootstrap once, "
-              "otherwise everything counts as recent today")
+              "otherwise everything counts as new today")
     new_state = {}
     for d in domains:
         new_state[d] = state.get(d, today.isoformat())
+    if args.bootstrap_date:
+        bootstrap = args.bootstrap_date
+    if not bootstrap:
+        # fallback for state files written before "bootstrap" was recorded
+        bootstrap = min(new_state.values()) if new_state else today.isoformat()
     added = sum(1 for d in domains if d not in state)
-    changed = write_state(args.state, new_state)
+    changed = write_state(args.state, new_state, bootstrap=bootstrap)
     print(f"first-seen: {added} new domains today, state holds {len(new_state)}"
           + ("" if changed else " (unchanged, state not rewritten)"))
+    print(f"bootstrap date: {bootstrap} (unknown-owner domains first seen "
+          f"after it go to longtail-new)")
 
     # --- partition -----------------------------------------------------------
-    recent_cutoff = today - datetime.timedelta(days=args.recent_days)
     buckets = {name: [] for name in FILES}
     for d in domains:
         cat = classify(d)
         if cat != "unknown":
             buckets["core"].append(d)
-        elif d.rsplit(".", 1)[-1] in CHEAP_TLDS:
-            buckets["longtail-cheap-tld"].append(d)
-        elif datetime.date.fromisoformat(new_state[d]) >= recent_cutoff:
-            buckets["longtail-recent"].append(d)
+        elif new_state[d] > bootstrap:
+            buckets["longtail-new"].append(d)
         else:
             buckets["longtail-legacy"].append(d)
 

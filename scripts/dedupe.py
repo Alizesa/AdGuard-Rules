@@ -28,6 +28,7 @@ Expected files inside --lists-dir:
     adguard_2.txt          <- https://filters.adtidy.org/android/filters/2_optimized.txt
     adguard_3.txt          <- ... /3_optimized.txt
     adguard_11.txt         <- ... /11_optimized.txt
+    adguard_15.txt         <- https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt
     adguard_19.txt         <- ... /19_optimized.txt
     adguard_20.txt         <- ... /20_optimized.txt
     adguard_21.txt         <- ... /21_optimized.txt
@@ -44,10 +45,13 @@ import sys
 # AdGuard official filters this list is deduplicated against.
 # Keep exactly these enabled in the AdGuard app, or the generated list may
 # drop rules that would no longer be covered.
+# ID 15 is the AdGuard DNS filter (App: DNS filtering -> DNS filters -> AdGuard
+# DNS filter); it is only in effect while the DNS filtering module is enabled.
 ADGUARD_FILTERS = [
     (2, "AdGuard Base"),
     (3, "AdGuard Tracking Protection"),
     (11, "AdGuard Mobile Ads"),
+    (15, "AdGuard DNS"),
     (19, "AdGuard Popups"),
     (20, "AdGuard Mobile App Banners"),
     (21, "AdGuard Other Annoyances"),
@@ -76,9 +80,14 @@ def load_adguard_filter(path):
                 `$important`, `$third-party`) still means AdGuard does *not*
                 block the domain in some contexts, so it must prevent dedup
                 or we could drop a rule anti-AD relies on.
+
+    `$badfilter` rules cancel an earlier rule: `||d^$badfilter` removes `d`
+    from blocks and `@@||d^$badfilter` removes `d` from exceptions.
     """
     blocks = set()
     exceptions = set()
+    bad_blocks = set()
+    bad_exceptions = set()
     for raw in read_lines(path):
         line = raw.strip()
         if not line or line.startswith(("!", "#", "$")):
@@ -86,13 +95,22 @@ def load_adguard_filter(path):
         if line.startswith("@@"):
             m = re.match(r"^@@\|\|([a-z0-9.\-]+)", line)
             if m:
-                exceptions.add(m.group(1).lower())
+                domain = m.group(1).lower()
+                if "$badfilter" in line:
+                    bad_exceptions.add(domain)
+                else:
+                    exceptions.add(domain)
         elif line.startswith("||"):
+            if "$badfilter" in line:
+                m = re.match(r"^\|\|([a-z0-9.\-]+)", line)
+                if m:
+                    bad_blocks.add(m.group(1).lower())
+                continue
             m = RE_BLOCK.match(line) or RE_BLOCK_BARE.match(line)
             if m:
                 blocks.add(m.group(1).lower())
         # anything else (modifiers, regex, cosmetic, ...) -> not treated as coverage
-    return blocks, exceptions
+    return blocks - bad_blocks, exceptions - bad_exceptions
 
 
 def is_blocked_by_adguard(domain, blocks, exceptions, use_parent):
