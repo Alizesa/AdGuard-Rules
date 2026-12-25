@@ -59,8 +59,10 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "chore: update deduplicated anti-AD list $(date -u +%Y-%m-%d)"
-            # Sync with any concurrent run (rare with the concurrency guard, cheap insurance).
-            git pull --rebase --autostash origin main || true
+            # Sync with any concurrent run: rebase first, abort the job if it
+            # fails instead of swallowing the error and pushing a stale commit.
+            git fetch origin main
+            git rebase origin/main
             git push
           fi
 

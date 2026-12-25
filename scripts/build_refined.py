@@ -21,15 +21,19 @@ Partition (precedence order, disjoint and exhaustive):
 Suggested minimal setup: core + longtail-recent. Add the other two only
 if ads slip through.
 
-Parent merging: within each refined file, >= --merge-threshold subdomain
-rules under one registrable root collapse into a single parent rule
-(shared/big-platform roots excluded). This makes refined files slightly
-broader than the original partition - a compact variant, documented in
-each file header. The original subscription keeps exact rules.
+Parent merging is DISABLED by default (--merge-threshold 0): the refined
+files are an exact partition of the original rules, so subscribing to all
+four equals the original subscription. An optional compact mode
+(--merge-threshold N) collapses >= N subdomain rules under one root into a
+single parent rule, but only for roots classified as sdk/tracking (never
+for unknown-owner, big-platform, CDN or attribution roots), because
+collapsing a shared root would block the whole domain.
 
 First-seen state (first-seen.json) is maintained here: new domains get
 today's date, vanished domains are dropped (if one returns, it counts as
-recent again). Bootstrap from git history once with:
+recent again). The file is only rewritten when the domain set changes, so
+unchanged runs do not create churn commits. Bootstrap from git history
+once with:
     python scripts/build_refined.py --bootstrap
 (requires full history: actions/checkout with fetch-depth: 0)
 
@@ -38,7 +42,7 @@ Usage:
                                     [--state first-seen.json]
                                     [--outdir refined]
                                     [--recent-days 90]
-                                    [--merge-threshold 5]
+                                    [--merge-threshold 0]
 """
 
 import argparse
@@ -86,19 +90,36 @@ def bootstrap_state(list_path, state_path):
           f"from {len(out)} commits ({out[0].split()[1]} .. {out[-1].split()[1]})")
 
 
-def write_state(state_path, domains):
+def write_state(state_path, domains, updated=None):
+    """Write first-seen state; skip the write when the domain map is unchanged."""
+    if os.path.isfile(state_path):
+        try:
+            with open(state_path, encoding="utf-8") as f:
+                old = json.load(f).get("domains", {})
+            if old == domains:
+                return False
+        except ValueError:
+            pass
+    updated = updated or datetime.date.today().isoformat()
     with open(state_path, "w", encoding="utf-8", newline="\n") as f:
-        f.write('{\n "updated": "%s",\n "domains": {\n'
-                % datetime.date.today().isoformat())
+        f.write('{\n "updated": "%s",\n "domains": {\n' % updated)
         items = sorted(domains.items())
         for i, (d, day) in enumerate(items):
             comma = "," if i < len(items) - 1 else ""
             f.write(f'  "{d}": "{day}"{comma}\n')
         f.write(" }\n}\n")
+    return True
 
 
 def merge_parents(domains, threshold):
-    """Collapse >=threshold sibling subdomain rules into the parent rule."""
+    """Collapse >=threshold sibling subdomain rules into the parent rule.
+
+    Disabled when threshold <= 0. Only roots classified as sdk/tracking are
+    eligible; unknown-owner, big-platform, CDN and attribution roots are
+    never merged because blocking the whole root would overblock.
+    """
+    if threshold <= 0:
+        return sorted(domains), 0, 0
     by_root = defaultdict(list)
     for d in domains:
         by_root[registrable(d)].append(d)
@@ -106,7 +127,8 @@ def merge_parents(domains, threshold):
     for root, members in by_root.items():
         subdomains = [d for d in members if d != root]
         if (len(subdomains) >= threshold and root not in MERGE_EXCLUSIONS
-                and root not in members):
+                and root not in members
+                and classify(root) in ("sdk", "tracking")):
             kept.append(root)
             merged_roots += 1
             saved += len(members) - 1
@@ -121,7 +143,9 @@ def main():
     parser.add_argument("--state", default="first-seen.json")
     parser.add_argument("--outdir", default="refined")
     parser.add_argument("--recent-days", type=int, default=90)
-    parser.add_argument("--merge-threshold", type=int, default=5)
+    parser.add_argument("--merge-threshold", type=int, default=0,
+                        help="compact mode: collapse >= N subdomains into the "
+                             "parent rule (only sdk/tracking roots); 0 = off")
     parser.add_argument("--bootstrap", action="store_true",
                         help="rebuild first-seen state from git history, then exit")
     args = parser.parse_args()
@@ -134,10 +158,18 @@ def main():
 
     # --- parse the deduplicated list ---------------------------------------
     domains, preserved = [], []
+    src_version, src_updated = None, None
     with open(args.list, encoding="utf-8", errors="replace") as f:
         for raw in f:
             line = raw.strip()
             if not line or line.startswith("!"):
+                if line.startswith("!"):
+                    m = re.match(r"^! Version:\s*(\S+)", line)
+                    if m and src_version is None:
+                        src_version = m.group(1)
+                    m = re.match(r"^! TimeUpdated:\s*(\S+)", line)
+                    if m and src_updated is None:
+                        src_updated = m.group(1)
                 continue
             m = RE_BLOCK.match(line)
             if m:
@@ -162,8 +194,9 @@ def main():
     for d in domains:
         new_state[d] = state.get(d, today.isoformat())
     added = sum(1 for d in domains if d not in state)
-    write_state(args.state, new_state)
-    print(f"first-seen: {added} new domains today, state holds {len(new_state)}")
+    changed = write_state(args.state, new_state)
+    print(f"first-seen: {added} new domains today, state holds {len(new_state)}"
+          + ("" if changed else " (unchanged, state not rewritten)"))
 
     # --- partition -----------------------------------------------------------
     recent_cutoff = today - datetime.timedelta(days=args.recent_days)
@@ -190,12 +223,14 @@ def main():
         members = buckets[name]
         merged, roots, saved = merge_parents(members, args.merge_threshold)
         extra = preserved if name == "core" else []
+        version = src_version or f"{today:%Y%m%d}"
+        time_updated = src_updated or f"{today.isoformat()}T00:00:00+00:00"
         lines = [
             f"! Title: anti-AD refined - {name}",
             f"! Description: {desc}. Split from antiad-deduped.txt; "
             f"the original subscription is unchanged.",
-            f"! Version: {today:%Y%m%d}",
-            f"! TimeUpdated: {today.isoformat()}T00:00:00+00:00",
+            f"! Version: {version}",
+            f"! TimeUpdated: {time_updated}",
             "! Expires: 1 day (update frequency)",
             "! Homepage: https://github.com/Alizesa/AdGuard-Rules",
             f"! Total lines: {len(merged) + len(extra)}",

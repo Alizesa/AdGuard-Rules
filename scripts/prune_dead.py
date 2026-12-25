@@ -16,10 +16,12 @@ SERVFAIL, timeout - resets the streak. NODATA/SERVFAIL domains are kept:
 they are probably dead too, but "probably" is not enough to drop a rule.
 
 State lives in dead-domains.json:
-    {"updated": "2026-01-04", "domains": {"example.com": 2, ...}}
+    {"updated": "2026-01-04", "domains": {"example.com": 2, ...},
+     "revived": {"old.example": "2026-01-04", ...}}
 where the number is the consecutive all-resolver NXDOMAIN streak.
 dedupe.py excludes domains with streak >= 2. If a pruned domain ever
-resolves again, its streak resets on the next scan and the rule returns.
+resolves again, its streak resets to 0 on the next scan and the rule
+returns; the revival date is kept in "revived" for 30 days for visibility.
 
 Safety guards: if the first-pass NXDOMAIN ratio exceeds 40% or the error
 ratio exceeds 20%, the scan aborts without touching state - that pattern
@@ -50,6 +52,9 @@ RE_BLOCK = re.compile(r"^\|\|([a-z0-9.\-]+)\^$")
 CONFIRM_STREAK = 2
 MAX_NXDOMAIN_RATIO = 0.40
 MAX_ERROR_RATIO = 0.20
+# A revived domain (previously streak >= 2, now resolves) is remembered with
+# streak 0 for this many days, then dropped from the state file.
+REVIVED_KEEP_DAYS = 30
 
 
 def doh_status(url_template, domain):
@@ -121,20 +126,40 @@ def main():
     print(f"NXDOMAIN on all resolvers this scan: {len(confirmed_this_scan)}")
 
     # Update streaks: confirmed domains gain one, everything else resets.
+    # Domains that were confirmed dead (streak >= 2) but are not NXDOMAIN
+    # this scan get streak 0 (revived); their revival date is kept in the
+    # "revived" field for REVIVED_KEEP_DAYS for visibility.
     old = {}
+    old_revived = {}
     if os.path.isfile(args.state):
         with open(args.state, encoding="utf-8") as f:
-            old = json.load(f).get("domains", {})
+            data = json.load(f)
+            old = data.get("domains", {})
+            old_revived = data.get("revived", {})
+    today = datetime.date.today()
+    cutoff = (today - datetime.timedelta(days=REVIVED_KEEP_DAYS)).isoformat()
+    # drop expired revived entries before adding new ones
+    revived_since = {d: day for d, day in old_revived.items() if day >= cutoff}
     new = {d: old.get(d, 0) + 1 for d in confirmed_this_scan}
+    revived = {d for d, s in old.items() if s >= CONFIRM_STREAK} - confirmed_this_scan
+    for d in revived:
+        new[d] = 0
+        revived_since.setdefault(d, today.isoformat())
+    # a revived domain that is NXDOMAIN again later must not keep an old
+    # revival date lying around
+    for d in list(revived_since):
+        if d in new and new[d] > 0:
+            del revived_since[d]
     confirmed = {d for d, s in new.items() if s >= CONFIRM_STREAK}
-    revived = {d for d, s in old.items() if s >= CONFIRM_STREAK} - confirmed
     print(f"streak>=1: {len(new)}, confirmed dead (streak>={CONFIRM_STREAK}): "
           f"{len(confirmed)}, revived since last scan: {len(revived)}")
 
     state = {
-        "updated": datetime.date.today().isoformat(),
+        "updated": today.isoformat(),
         "domains": dict(sorted(new.items())),
     }
+    if revived_since:
+        state["revived"] = dict(sorted(revived_since.items()))
     with open(args.state, "w", encoding="utf-8", newline="\n") as f:
         json.dump(state, f, ensure_ascii=False, indent=1)
         f.write("\n")
