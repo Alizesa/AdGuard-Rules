@@ -138,6 +138,7 @@ for id in 2 3 11 19 20 21 224; do
   curl -fsSL -o "lists/adguard_${id}.txt" \
     "https://filters.adtidy.org/android/filters/${id}_optimized.txt"
 done
+curl -fsSL -o lists/adguard_15.txt https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt
 python scripts/dedupe.py
 # 首次需要从 git 历史回溯首见日期（需要完整历史，仓库不大）
 python scripts/build_refined.py --bootstrap
