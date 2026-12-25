@@ -1,7 +1,7 @@
 ! Title: anti-AD refined - longtail-cheap-tld
 ! Description: unknown-owner domains on cheap ad-farm gTLDs (.site/.online/.space/.website). Split from antiad-deduped.txt; the original subscription is unchanged.
-! Version: 20261225
-! TimeUpdated: 2026-12-25T00:00:00+00:00
+! Version: 20261222232445173588444
+! TimeUpdated: 2026-12-22T23:24:45+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
 ! Total lines: 15601

@@ -1,11 +1,10 @@
 ! Title: anti-AD refined - longtail-recent
 ! Description: unknown-owner domains first seen upstream recently (likely active). Split from antiad-deduped.txt; the original subscription is unchanged.
-! Version: 20261225
-! TimeUpdated: 2026-12-25T00:00:00+00:00
+! Version: 20261222232445173588444
+! TimeUpdated: 2026-12-22T23:24:45+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 6937
-! Parent-merged: 6 roots collapsed, 33 rules saved (compact variant, slightly broader than original)
+! Total lines: 6970
 
 ||009f45b51c.com^
 ||00c8741ed3.com^
@@ -320,6 +319,7 @@
 ||ad-cdn.qtfm.cn^
 ||ad4.com.cn^
 ||adactioner.com^
+||adbedgeexp.aircanada.com^
 ||adblock-360.com^
 ||adbmetrics.koreanair.com^
 ||adbmi.com^
@@ -349,6 +349,8 @@
 ||aditms.me^
 ||adjkulzooirq.com^
 ||adlogists.com^
+||adm.easou.com^
+||adm.ps.easou.com^
 ||adme-net.com^
 ||admixer.md^
 ||admonishmentfastest.com^
@@ -468,7 +470,6 @@
 ||aidthewallowtoh.org^
 ||aieryduetto.com^
 ||ailtuvhxtaxbc.com^
-||aircanada.com^
 ||aircraftairliner.com^
 ||airlesscalmnesssuppose.com^
 ||airlessstereoadvised.com^
@@ -628,6 +629,7 @@
 ||app.info.actuate.com^
 ||app.mailserver.parker.com^
 ||app.snipastekn.cn^
+||app.update.lenovo.com^
 ||appearedon.com^
 ||apptool63.cc^
 ||apteriapithos.com^
@@ -699,6 +701,7 @@
 ||assateagal.com^
 ||assembleservers.com^
 ||assetize.com^
+||assets.ps.easou.com^
 ||assignlappet.click^
 ||assizerpranced.com^
 ||asslikezanyish.com^
@@ -807,6 +810,7 @@
 ||babicheswivet.com^
 ||babres.xyz^
 ||babyishsteak.pro^
+||backoffice.verintsystemsinc.com^
 ||badjocks.com^
 ||badwtokg.com^
 ||baganimellowy.click^
@@ -1010,6 +1014,7 @@
 ||boohoonor.com^
 ||bookersclar.com^
 ||bookletfodda.com^
+||boost-cmp.hismarttv.com^
 ||boostclic.com^
 ||booster-vax.com^
 ||bopsaretes.com^
@@ -1035,6 +1040,7 @@
 ||braceripe.com^
 ||braconamphion.click^
 ||braillehungry.click^
+||branch.verintsystemsinc.com^
 ||brand.net^
 ||brandaffinity.net^
 ||brandclik.com^
@@ -1184,6 +1190,7 @@
 ||cagngroggy.com^
 ||cahootdisodic.com^
 ||calamityfortuneaudio.com^
+||calgary-content.cresa.com^
 ||callalelel.info^
 ||callaokapi.com^
 ||calledmetheapp.org^
@@ -1302,6 +1309,7 @@
 ||chant98.com^
 ||charbonforerun.com^
 ||charlesroddin.com^
+||charlotte-content.cresa.com^
 ||charmedwater.com^
 ||charmingtiger.me^
 ||chatonsdebat.com^
@@ -1336,6 +1344,7 @@
 ||ciderscautery.com^
 ||cigjihhpao.in^
 ||cil.isotope.com^
+||cincinnati-content.cresa.com^
 ||cinuranhansel.com^
 ||cipangonone.com^
 ||ciqfawsa.in^
@@ -1360,6 +1369,7 @@
 ||clewfyrdung.com^
 ||click-cdn.com^
 ||click.compli.com^
+||click.lenovo.com^
 ||click.linkadx.com^
 ||click.zoominformation.com^
 ||clickcash.com^
@@ -1473,6 +1483,8 @@
 ||constbezzant.com^
 ||constellationexclusion.com^
 ||consulting.ramboll.com^
+||contactcenter.verintsystemsinc.com^
+||contactcentercala.verintsystemsinc.com^
 ||content.ferguson.com^
 ||content.verint.com^
 ||contents1.00110.citi.com^
@@ -1538,7 +1550,6 @@
 ||creepparalysisdrill.com^
 ||crengate.com^
 ||creptdeservedprofanity.com^
-||cresa.com^
 ||crescentstocky.com^
 ||cretgate.com^
 ||crflqvwbmhhaqm.com^
@@ -1594,6 +1605,8 @@
 ||curogmc.com^
 ||curriculture.com^
 ||curserswoesome.com^
+||customer-engagement.verintsystemsinc.com^
+||customerexperience.verintsystemsinc.com^
 ||cutbackbowyang.com^
 ||cutletyet.com^
 ||cuttytktplrlsi.com^
@@ -1673,8 +1686,10 @@
 ||data.crm-edm.thsrc.com.tw^
 ||data.email.yourmessage.aviva.co.uk^
 ||data.info.credit-suisse.com^
+||data.message.aircanada.com^
 ||data.promos.timsfinancial.ca^
 ||data.securemetrics-apple.com^
+||data.stage-message.aircanada.com^
 ||data.wptag.net^
 ||datariaarpent.com^
 ||datelovelygirls.com^
@@ -1702,6 +1717,7 @@
 ||dddomainccc.com^
 ||ddnamegymnic.com^
 ||ddoqqjhhwf.com^
+||de.verintsystemsinc.com^
 ||deadlinescreechvisit.com^
 ||deafening-area.pro^
 ||dealcurrent.com^
@@ -2034,7 +2050,6 @@
 ||eas.etherscan.com^
 ||easelsakhlame.com^
 ||easilygreateststuff.com^
-||easou.com^
 ||easyad.com^
 ||eatenmockingoverwhelm.com^
 ||eb6f20f1c8.com^
@@ -2408,7 +2423,9 @@
 ||formafore.com^
 ||formatncdingco.org^
 ||formingvaguish.com^
+||forms-emea.lenovo.com^
 ||forms.cybersource.com^
+||forms.lenovo.com^
 ||forzhemen.com^
 ||fouledbonzery.com^
 ||foxwvfkyfhwjp.com^
@@ -2850,7 +2867,6 @@
 ||hinnersenones.click^
 ||hipals.com^
 ||hippedsonnets.com^
-||hismarttv.com^
 ||hivingtaxites.com^
 ||hixxuctufod.in^
 ||hjjwxb.icu^
@@ -2906,6 +2922,7 @@
 ||housecarefullyidiotic.com^
 ||housejomadkc.com^
 ||housemaiddevolution.com^
+||houston-content.cresa.com^
 ||houvariquill.com^
 ||howphooey.com^
 ||hoyonx.com^
@@ -3009,6 +3026,7 @@
 ||illuminatedrecollection.com^
 ||ilonte.xyz^
 ||ilwcrvkhuyi.com^
+||images.business.lenovo.com^
 ||images.content.dp.ae^
 ||images.digital-markets.gartner.com^
 ||images.go.mathworks.com^
@@ -3018,6 +3036,7 @@
 ||images.mailaway.fewo-direkt.de^
 ||images.mailaway.vrbo.com^
 ||images.pride.kenya-airways.com^
+||images.smbdirect.lenovo.com^
 ||images.updates.hbo.com^
 ||images.updates.hbonow.com^
 ||images2.imagebam.com^
@@ -3030,6 +3049,7 @@
 ||immensepriority.com^
 ||immitmalkite.click^
 ||immoderatebreathtaking.com^
+||imp-cmp.hismarttv.com^
 ||impartialpath.com^
 ||impassableoffend.com^
 ||impeccable-message.pro^
@@ -3510,7 +3530,6 @@
 ||lemetri.info^
 ||lemmongalenic.com^
 ||lemonpier.com^
-||lenovo.com^
 ||lentspeaking.com^
 ||leo1.leon-de-bruxelles.fr^
 ||leoiinyhcfb.com^
@@ -3578,6 +3597,7 @@
 ||lmushaxu.in^
 ||lmwlzjoq.com^
 ||lnjiwo.manzara.sk^
+||loading-cmp.hismarttv.com^
 ||localglobaldates.com^
 ||localsnaughty.com^
 ||locked-link.com^
@@ -3999,6 +4019,7 @@
 ||mrksmm.yumegazai.com^
 ||mrufifvitzuf.in^
 ||mryntgkhlhtt.com^
+||msg-cmp.hismarttv.com^
 ||mtbgbthbz.com^
 ||mtenzafvslu.com^
 ||mtksabgttuwis.com^
@@ -4113,6 +4134,7 @@
 ||neumskhulda.com^
 ||never2never.com^
 ||neverveto.com^
+||newjersey-content.cresa.com^
 ||newjulads.com^
 ||newmayads.com^
 ||newoctads.com^
@@ -4509,6 +4531,7 @@
 ||pashesdement.com^
 ||passion-industry-game.com^
 ||passmanbelanda.click^
+||paster-cmp.hismarttv.com^
 ||pastryhand.com^
 ||patesihobbet.com^
 ||patinaesarcina.com^
@@ -4584,6 +4607,7 @@
 ||phialedamende.com^
 ||phidianowlet.com^
 ||phidonatome.com^
+||philadelphia-content.cresa.com^
 ||photographyoath.com^
 ||phprntlacurd.com^
 ||phuakravmo.in^
@@ -4985,6 +5009,7 @@
 ||rebutvarment.com^
 ||recastspelorus.com^
 ||recenturopod.com^
+||recmd-cmp.hismarttv.com^
 ||recordercrimeslender.com^
 ||recoupmures.com^
 ||recruit.go.apprenticeshipcommunity.com.au^
@@ -5032,6 +5057,7 @@
 ||reshutgobio.com^
 ||resistcorrectly.com^
 ||resjscdn.com^
+||resource-cmp.hismarttv.com^
 ||resourcelow.com^
 ||resources.acarasolutions.in^
 ||resources.broadleafresults.com^
@@ -5222,6 +5248,7 @@
 ||s.cameratico.com^
 ||s.cdxyb.cn^
 ||s.freelanceratecalculator.com^
+||s.lenovo.com^
 ||s.saucisson-rebellion.fr^
 ||s.vucko.co^
 ||s.zlongad.com^
@@ -5496,6 +5523,7 @@
 ||smbzbm.skymilescruises.com^
 ||smenqskfmpfxnb.bid^
 ||smetric.shop.com^
+||smetrics.aircanada.com^
 ||smetrics.americanconnection.io^
 ||smetrics.bluegrasscellular.com^
 ||smetrics.bnymellonam.com^
@@ -5663,6 +5691,7 @@
 ||staggermeaningless.com^
 ||stagingjobshq.com^
 ||stale-father.com^
+||starget.aircanada.com^
 ||starget.mathworks.com^
 ||startpagea.com^
 ||stat-ssl.photohito.com^
@@ -5992,6 +6021,8 @@
 ||titulusoctoic.click^
 ||tiznmykuxnu.in^
 ||tizqnfruqacgjc.com^
+||tjlog.easou.com^
+||tjlog.ps.easou.com^
 ||tjv251109ads.com^
 ||tjxvnkuokbb.com^
 ||tk.bullebleue.fr^
@@ -6197,6 +6228,7 @@
 ||uiyvwvzlzkq.com^
 ||ujpcgbe9.xyz^
 ||uk.partner.equifax.co.uk^
+||uk.verintsystemsinc.com^
 ||ukaglktn.com^
 ||ukgfsqh.com^
 ||ukjmrtjwlk.com^
@@ -6239,6 +6271,7 @@
 ||unhitchdusks.click^
 ||unhurtdittay.click^
 ||uniblehijinks.com^
+||unifiedwfo.verintsystemsinc.com^
 ||unilobepoha.com^
 ||uniolaicecaps.com^
 ||union.star-media.cn^
@@ -6357,7 +6390,6 @@
 ||vdzgsdxfcyeea.com^
 ||veilspeascod.click^
 ||veinouscleat.com^
-||verintsystemsinc.com^
 ||versesbinary.com^
 ||versineunhose.com^
 ||verstespremiss.com^

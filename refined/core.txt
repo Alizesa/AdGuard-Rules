@@ -1,11 +1,10 @@
 ! Title: anti-AD refined - core
 ! Description: identifiable rules (SDK/attribution/tracking/web/big-platform/CDN) + exceptions. Split from antiad-deduped.txt; the original subscription is unchanged.
-! Version: 20261225
-! TimeUpdated: 2026-12-25T00:00:00+00:00
+! Version: 20261222232445173588444
+! TimeUpdated: 2026-12-22T23:24:45+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 4715
-! Parent-merged: 5 roots collapsed, 114 rules saved (compact variant, slightly broader than original)
+! Total lines: 4829
 
 @@||ad.azure.com^
 @@||ads.finance^
@@ -122,6 +121,8 @@
 ||1529462937.rsc.cdn77.org^
 ||1548164934.rsc.cdn77.org^
 ||1675450967.rsc.cdn77.org^
+||1oavsblobprodcus350.blob.core.windows.net^
+||37bvsblobprodcus311.blob.core.windows.net^
 ||3dns-2.adobe.com^
 ||3dns-3.adobe.com^
 ||3rd.t.sohu.com^
@@ -137,6 +138,7 @@
 ||a.baidu.com^
 ||a.ckm.iqiyi.com^
 ||a.market.xiaomi.com^
+||a.tanx.com^
 ||a4b-tracking.com^
 ||aa-metrics.ponparemall.com^
 ||aan.amazon.com^
@@ -148,6 +150,7 @@
 ||ac3.msn.com^
 ||accscdn.m.taobao.com^
 ||acjs.aliyun.com^
+||acookie.alimama.com^
 ||acq-au.americanexpress.com^
 ||acq-hk.americanexpress.com^
 ||acq-jp.americanexpress.com^
@@ -558,21 +561,29 @@
 ||afd.l.google.com^
 ||afdconf.baidu.com^
 ||afp.iqiyi.com^
+||afpeng.alimama.com^
+||afpssp.alimama.com^
+||afptrack.alimama.com^
 ||ag.qq.com^
 ||agd.p.360.cn^
 ||agd2.p.360.cn^
 ||agexpo.americanexpress.com^
+||aggelakia.openapp.link^
 ||agstat.html5.qq.com^
 ||ai-video-gen-kit.surge.sh^
 ||ai.m.taobao.com^
 ||ai.taobao.com^
 ||aisizhushouaisl.oss-cn-hongkong.aliyuncs.com^
+||aivali.openapp.link^
+||alaburger.openapp.link^
+||alapita.openapp.link^
 ||alertsatwork.americanexpress.com^
-||alimama.com^
+||alibabapizza.openapp.link^
 ||alitui.weibo.com^
 ||alltbcsp2p.baidu.com^
 ||als.baidu.cn^
 ||als.baidu.com^
+||amandi.openapp.link^
 ||amazon-adsystem.com^
 ||amdcopen.m.taobao.com^
 ||amp.analytics-debugger.com^
@@ -863,6 +874,7 @@
 ||anthropic-claude-codex-review-mastra-copilot-gemini-refactor.surge.sh^
 ||anti-adblock.herokuapp.com^
 ||anti-bot.baidu.com^
+||antico.openapp.link^
 ||antivirus.baidu.com^
 ||anubis-client-site.vercel.app^
 ||ao-freegeoip.herokuapp.com^
@@ -967,6 +979,7 @@
 ||baidutv.baidu.com^
 ||baifen.music.baidu.com^
 ||banlv.baidu.com^
+||banner.alimama.com^
 ||banner.cookiescan.com^
 ||banner.themediaplanets.com^
 ||banners.itunes.apple.com^
@@ -976,6 +989,7 @@
 ||barracuda.carte-gr.total.fr^
 ||bat.bing.com^
 ||bats.video.yahoo.com^
+||battlenet.openapp.link^
 ||bcfeedback.taobao.com^
 ||bd.hd.sohu.com^
 ||bdplus.baidu.com^
@@ -1002,17 +1016,20 @@
 ||beaconcdn.qq.com^
 ||beamanalytics.b-cdn.net^
 ||bes-mtj.baidu.com^
+||best10cdn.blob.core.windows.net^
 ||better-oauth-security-audit-clerk-resend-email-turborepo-slack.surge.sh^
 ||bgg.baidu.com^
 ||bi-events-collector.spot.im^
 ||bi-metrics.aramuz.net^
 ||binaryage-leechgate.herokuapp.com^
 ||bingads.microsoft.com^
+||bint.openapp.link^
 ||biz.weibo.com^
 ||bizonads-ssp.com^
 ||bj5y6-0f-9h4-9fgg4-1324992141.cos.ap-bangkok.myqcloud.com^
 ||bkcommdata.v.qq.com^
 ||bksoup.v.qq.com^
+||blackdagger.openapp.link^
 ||blackhole-m.m.jd.com^
 ||blackhole.m.jd.com^
 ||bldr.mkt.samsung.com^
@@ -1065,8 +1082,11 @@
 ||boitim.oss-eu-west-2.aliyuncs.com^
 ||books-analytics-events.apple.com^
 ||bootpreload.uve.weibo.com^
+||boss.openapp.link^
 ||branch.io^
 ||brandadsstatic.vivo.com.cn^
+||bronxvanilla.openapp.link^
+||brooklynway.openapp.link^
 ||browser.events.data.msn.com^
 ||browser.pipe.aria.microsoft.com^
 ||browser.vivo.com.cn^
@@ -1081,7 +1101,10 @@
 ||btrace.video.qq.com^
 ||bugly.qq.com^
 ||bugsnag.com^
+||bulgaria.openapp.link^
+||bulgariarestaurant.openapp.link^
 ||buluo.qq.com^
+||buonasera.openapp.link^
 ||business-cards.americanexpress.com^
 ||businessaffiliate.americanexpress.com^
 ||businessmedia.americanexpress.com^
@@ -1089,6 +1112,7 @@
 ||c-5uwzmx78pmca09x24aiux2euavx2ekwu.g00.msn.com^
 ||c-adash.m.taobao.com^
 ||c-nfa.jd.com^
+||c.alimama.com^
 ||c.baidu.cn^
 ||c.baidu.com^
 ||c.bing.com^
@@ -1130,6 +1154,7 @@
 ||cdn-haokanapk.baidu.com^
 ||cdn-settings.segment.com^
 ||cdn.komentary.aol.com^
+||cdn.tanx.com^
 ||celebros-analytics.com^
 ||cf-pixelfront-analytics.widencdn.net^
 ||cfg.imtt.qq.com^
@@ -1152,6 +1177,7 @@
 ||click.fanyi.baidu.com^
 ||click.hd.sohu.com^
 ||click.stat.hao.360.cn^
+||click.tanx.com^
 ||click.uve.mobile.sina.cn^
 ||click.uve.weibo.com^
 ||click2.hd.sohu.com^
@@ -1164,6 +1190,7 @@
 ||cloudflare-edge-kit.surge.sh^
 ||cloudfront-labs.amazonaws.com^
 ||cloudpush.iqiyi.com^
+||cltgtstor001.blob.core.windows.net^
 ||cm-in.americanexpress.com^
 ||cm-jp.americanexpress.com^
 ||cm-sg.americanexpress.com^
@@ -1173,7 +1200,10 @@
 ||cm.jd.com^
 ||cm.l.qq.com^
 ||cm.passport.iqiyi.com^
+||cmc.tanx.com^
 ||cmop.mgtv.com^
+||cms.opendsp.tanx.com^
+||cms.tanx.com^
 ||cmta.yangkeduo.com^
 ||cndjs-1251973891.coshk.myqcloud.com^
 ||cnzz.com^
@@ -1240,6 +1270,7 @@
 ||counter.csdn.net^
 ||counter.sina.com.cn^
 ||countly.mail.163.com^
+||cpc.click.alimama.com^
 ||cpc.sohu.com^
 ||cpro.baidu.cn^
 ||cpro.baidu.com^
@@ -1261,6 +1292,7 @@
 ||cre.dp.sina.cn^
 ||cre.mix.sina.com.cn^
 ||create-tracking.com^
+||crepemania.openapp.link^
 ||criteo.com^
 ||crl.microsoft.com^
 ||crm-analytics.imweb.ru^
@@ -2372,6 +2404,7 @@
 ||de2nsnw1i3egd.cloudfront.net^
 ||de5zarwna0j2q.cloudfront.net^
 ||dea9webxhb7gu.cloudfront.net^
+||dealfastfood.openapp.link^
 ||deeplink-app.olympia.nl^
 ||deeplink-staging.tops.co.th^
 ||deeplink.alpha.aspiration.com^
@@ -2399,6 +2432,7 @@
 ||defppmasu35cw.cloudfront.net^
 ||deguxtdhf6d01.cloudfront.net^
 ||deisd5o6v8rgq.cloudfront.net^
+||delikoko.openapp.link^
 ||demandmedia.s3.amazonaws.com^
 ||demo.emaillpb.adobe.com^
 ||deprecated-custom-domains.b-cdn.net^
@@ -2410,6 +2444,7 @@
 ||dev.email-signify.cjm.adobe.com^
 ||devgottia.github.io^
 ||dew9ckzjyt2gn.cloudfront.net^
+||df.tanx.com^
 ||df6pt2obl092n.cloudfront.net^
 ||df80k0z3fi8zg.cloudfront.net^
 ||dfapvmql-q.global.ssl.fastly.net^
@@ -2686,11 +2721,16 @@
 ||eclick.baidu.cn^
 ||eclick.baidu.com^
 ||ecommstats.s3.amazonaws.com^
+||ecpm.tanx.com^
 ||edge.ads.twitch.tv^
 ||eduad.baidu.com^
+||ef-dongfeng.tanx.com^
+||ef.opendsp.tanx.com^
+||ef.tanx.com^
 ||eiv.baidu.cn^
 ||eiv.baidu.com^
 ||ek-tracker.ekitan.com^
+||elgreco.openapp.link^
 ||eloqua-tracking.kaiserpermanente.org^
 ||em.baidu.com^
 ||email-hk.americanexpress.com^
@@ -2708,6 +2748,9 @@
 ||error-tracking.megamarket.tech^
 ||ers.baidu.com^
 ||esmg-pixel.vercel.app^
+||espaniapizza.openapp.link^
+||espressoroom.openapp.link^
+||et.tanx.com^
 ||eu.business.samsung.com^
 ||eu.vortex-win.data.microsoft.com^
 ||event-collector.prd.data.s.joyn.de^
@@ -2715,6 +2758,7 @@
 ||event.toggle.qq.com^
 ||event.zhihu.com^
 ||events.data.microsoft.com^
+||ex.tanx.com^
 ||exceptionlog.kugou.com^
 ||exchange.carte-gr.total.fr^
 ||exoclick.com^
@@ -2751,6 +2795,7 @@
 ||flashplayerfeedback.adobe.com^
 ||flex.msn.com^
 ||fls-na.amazon.com^
+||foodsouvlakibar.openapp.link^
 ||footprints-pa.googleapis.com^
 ||forex.americanexpress.com^
 ||fourier.taobao.com^
@@ -2761,7 +2806,6 @@
 ||fpb.sohu.com^
 ||fpb0.sohu.com^
 ||fpt.microsoft.com^
-||fqnovel.com^
 ||free-website-statistics.com^
 ||free.aol.com^
 ||frontend-ui-mobile-app-design-systematic-debugging-webhooks-nx.surge.sh^
@@ -2788,6 +2832,7 @@
 ||gad.kugou.com^
 ||galileotelemetry.tencent.com^
 ||gallery.pandora.xiaomi.com^
+||gallerysouvlakeri.openapp.link^
 ||game.kugou.com^
 ||gamebox.360.cn^
 ||gamebox.kugou.com^
@@ -2808,6 +2853,7 @@
 ||geo2.adobe.com^
 ||geotargetly-1a441.appspot.com^
 ||getui.com^
+||geystikigonia.openapp.link^
 ||gg.1whour.com^
 ||gg.5173.com^
 ||gg.51cto.com^
@@ -2844,7 +2890,9 @@
 ||gplusapi.appspot.com^
 ||graph-fallback.instagram.com^
 ||graph.instagram.com^
+||grc.openapp.link^
 ||green-griffin-860.appspot.com^
+||grn.openapp.link^
 ||growingio.com^
 ||growthpic.weishi.qq.com^
 ||gsupplyair.carte-gr.total.fr^
@@ -2852,6 +2900,7 @@
 ||gu-pix.appspot.com^
 ||guanjia.baidu.com^
 ||guid.tpns.tencent.com^
+||gyradiko.openapp.link^
 ||h-adashx.ut.taobao.com^
 ||h-adashx.ut.youku.com^
 ||h-adashx4yt.ut.taobao.com^
@@ -2871,6 +2920,7 @@
 ||hexagon-analytics.com^
 ||hijack.baidu.com^
 ||hilltopads.net^
+||hipizza.openapp.link^
 ||hk2.wns.windows.com^
 ||hk2sch130020721.wns.windows.com^
 ||hk2sch130020723.wns.windows.com^
@@ -2957,6 +3007,7 @@
 ||hnbutton.appspot.com^
 ||host-tracker.com^
 ||hotchat-im.iqiyi.com^
+||hotelembuguacu.blob.core.windows.net^
 ||hotjar.com^
 ||hpd.baidu.cn^
 ||hpd.baidu.com^
@@ -2993,8 +3044,11 @@
 ||ieonlinews.microsoft.com^
 ||ieonlinews.trafficmanager.net^
 ||ifacelog.iqiyi.com^
+||ifs.tanx.com^
+||ifsk2.tanx.com^
 ||igexin.com^
 ||ikcode.baidu.com^
+||ilpostoplus.openapp.link^
 ||im-x.jd.com^
 ||imageplus.baidu.cn^
 ||imageplus.baidu.com^
@@ -3028,6 +3082,7 @@
 ||inneractive-assets.s3.amazonaws.com^
 ||insideruser.trafficmanager.net^
 ||insights-collector.gog.com^
+||insitez.blob.core.windows.net^
 ||install.kugou.com^
 ||install2.kugou.com^
 ||inte.sohu.com^
@@ -3038,6 +3093,7 @@
 ||ipm.atm.youku.com^
 ||ipservice.163.com^
 ||ipv6.kg.qq.com^
+||iqpizza.openapp.link^
 ||ir.mail.163.com^
 ||ironsrc.com^
 ||irpmt.mail.163.com^
@@ -3045,6 +3101,7 @@
 ||isdspeed.qq.com^
 ||isite.baidu.com^
 ||itsdata.map.baidu.com^
+||ivonitsa.openapp.link^
 ||iyes.youku.com^
 ||j-0-09g-9bh-h-ggf-1324992141.cos.ap-bangkok.myqcloud.com^
 ||j.br.baidu.com^
@@ -3077,6 +3134,7 @@
 ||kinesis.us-east-1.analytics.edmentum.com^
 ||knicks.jd.com^
 ||koji-analytics.com^
+||kotopoulathanasis.openapp.link^
 ||kstj.baidu.com^
 ||kuakuawenjian.oss-cn-hangzhou.aliyuncs.com^
 ||kunpeng.csdn.net^
@@ -3087,6 +3145,7 @@
 ||landing-page-copywriting-marketing-analytics-solana-astro-nuxt.surge.sh^
 ||landingpage.emaillpb.adobe.com^
 ||langchain-rag-kit.surge.sh^
+||lapescheria.openapp.link^
 ||lb.l.qq.com^
 ||lc-push.zhihu.com^
 ||lead-analytics-1000.com^
@@ -3121,6 +3180,10 @@
 ||log.tbs.qq.com^
 ||log.web.kugou.com^
 ||log2.sina.cn^
+||log3-applog-hl.fqnovel.com^
+||log3-applog.fqnovel.com^
+||log5-applog-hl.fqnovel.com^
+||log5-applog.fqnovel.com^
 ||log6.reader.qq.com^
 ||logs.datadoghq.com^
 ||logs.game.qq.com^
@@ -3208,6 +3271,7 @@
 ||mailin.carte-gr.total.fr^
 ||mailmunch.s3.amazonaws.com^
 ||mailx.carte-gr.total.fr^
+||mallioras.openapp.link^
 ||mapi.m.jd.com^
 ||mark.l.qq.com^
 ||market.m.qq.com^
@@ -3458,6 +3522,7 @@
 ||miaowu.baidu.com^
 ||mibook-10006092.cos.myqcloud.com^
 ||mihoutao1868.github.io^
+||mikelperaia.openapp.link^
 ||mimg.126.net^
 ||miniapp.bilibili.com^
 ||minidcsc.kugou.com^
@@ -3474,6 +3539,7 @@
 ||mkt-tracking.cloudmargin.com^
 ||mllog.jd.com^
 ||mm-sdk-analytics.api.cx.metamask.io^
+||mm.openapp.link^
 ||mm2027.oss-cn-hangzhou.aliyuncs.com^
 ||mmns.oss-me-east-1.aliyuncs.com^
 ||mo.kugou.com^
@@ -3499,6 +3565,7 @@
 ||moren-1252794300.file.myqcloud.com^
 ||motu.p4p.sina.com.cn^
 ||mountain.zhidao.baidu.com^
+||mpakal.openapp.link^
 ||mpro.baidu.com^
 ||mpush.qq.com^
 ||mqqad.cs0309.html5.qq.com^
@@ -3549,6 +3616,7 @@
 ||nexus.officeapps.live.com^
 ||nexusrules.officeapps.live.com^
 ||nfts-opensea.web.app^
+||nikitas.openapp.link^
 ||ninja.akamaized.net^
 ||nitrous-analytics.s3.amazonaws.com^
 ||nj.t.bcsp2p.baidu.com^
@@ -3586,19 +3654,22 @@
 ||onespot-tracking.herokuapp.com^
 ||online-adnetwork.com^
 ||onmlkjiion.carte-gr.total.fr^
+||ope.tanx.com^
+||opehs.tanx.com^
 ||open-ad.vivo.com.cn^
 ||open-adx.com^
 ||open.snssdk.com^
-||openapp.link^
 ||openjmacs.m.taobao.com^
 ||openmsf.3g.qq.com^
 ||openrcv.baidu.com^
+||optanon.blob.core.windows.net^
 ||optifiantsion.carte-gr.total.fr^
 ||orange-dc.youku.com^
 ||os-mon.snssdk.com^
 ||oss.weread.qq.com^
 ||otel-collector.lenta.tech^
 ||otf.msn.com^
+||othanasis.openapp.link^
 ||ott-v0-al.data.mgtv.com^
 ||ott.da.mgtv.com^
 ||ott.v1.data.mgtv.com^
@@ -3609,9 +3680,11 @@
 ||outlookads.live.com^
 ||owp-sg-prop.americanexpress.com^
 ||owp-tw.americanexpress.com^
+||p.alimama.com^
 ||p.kugou.com^
 ||p.l.qq.com^
 ||p.store.qq.com^
+||p.tanx.com^
 ||p.twitter.com^
 ||p2.l.qq.com^
 ||p2pupdate.gamedl.qq.com^
@@ -3636,17 +3709,21 @@
 ||partner.toutiao.com^
 ||partnerad.l.google.com^
 ||passport-log.youku.com^
+||patrikios.openapp.link^
 ||pb.hd.sohu.com^
 ||pc.da.mgtv.com^
 ||pc.videoclick.baidu.com^
 ||pc1.da.mgtv.com^
 ||pcapp-data-collect.youku.com^
 ||pcm-img.zhls.qq.com^
+||pcookie.tanx.com^
 ||pcweb.v1.mgtv.com^
+||pergeroni.openapp.link^
 ||pfp.sina.com.cn^
 ||pg-ad-b1.ws.126.net^
 ||pg-ad-b2.ws.126.net^
 ||phone-analytics.com^
+||phs.tanx.com^
 ||pimg1.126.net^
 ||pimlog.baidu.com^
 ||pindao.huoban.taobao.com^
@@ -3657,8 +3734,15 @@
 ||pingmid.qq.com^
 ||pingtas.qq.com^
 ||pingtcss.qq.com^
+||pirounakia.openapp.link^
+||pitapan.openapp.link^
+||pitatisisminis.openapp.link^
+||pittaking.openapp.link^
 ||pixel-tracker.com^
 ||pixel.facebook.com^
+||pizzacamels.openapp.link^
+||pizzaexpress.openapp.link^
+||pizzaromea.openapp.link^
 ||pks-analytics.raenonx.cc^
 ||pl.youku.com^
 ||plausible-analytics.xyz^
@@ -3673,6 +3757,7 @@
 ||poczta.carte-gr.total.fr^
 ||policy.jd.com^
 ||policy.video.iqiyi.com^
+||polis.openapp.link^
 ||pop.carte-gr.total.fr^
 ||pop3.carte-gr.total.fr^
 ||popads.net^
@@ -3682,6 +3767,8 @@
 ||post.carte-gr.total.fr^
 ||ppurifier.game.xiaomi.com^
 ||practivate.adobe.com^
+||prassas.openapp.link^
+||prasserie.openapp.link^
 ||presence.teams.live.com^
 ||preview.msn.com^
 ||privacyfriendly.netlify.app^
@@ -3698,6 +3785,9 @@
 ||promotion-partner.kuaishou.com^
 ||propsid.b-cdn.net^
 ||proxy.advp.apple.com^
+||prunas.openapp.link^
+||psilikaki.openapp.link^
+||psssaraki.openapp.link^
 ||publish-pic-cpu.baidu.com^
 ||puma-api.iqiyi.com^
 ||puma.api.iqiyi.com^
@@ -3723,6 +3813,7 @@
 ||qqshow2-item.qq.com^
 ||qstore.inner.api.sj.360.cn^
 ||qubitanalytics.appspot.com^
+||quick.openapp.link^
 ||qzpb.qq.com^
 ||r.dmp.sina.cn^
 ||r.mail.163.com^
@@ -3732,6 +3823,7 @@
 ||rad.msn.com^
 ||ras.yahoo.com^
 ||rcgi.video.qq.com^
+||rdstat.tanx.com^
 ||re.m.taobao.com^
 ||re.taobao.com^
 ||react-admin-telemetry.marmelab.com^
@@ -3755,6 +3847,7 @@
 ||report.qqweb.qq.com^
 ||report.tv.kohesport.qq.com^
 ||res.mi.baidu.com^
+||review.openapp.link^
 ||revive-adserver.net^
 ||richads.com^
 ||river.zhidao.baidu.com^
@@ -3774,6 +3867,10 @@
 ||rplog.baidu.com^
 ||rqd.qq.com^
 ||rtb.julang.taobao.com^
+||rtlog3-applog-hl.fqnovel.com^
+||rtlog3-applog.fqnovel.com^
+||rtlog5-applog-hl.fqnovel.com^
+||rtlog5-applog.fqnovel.com^
 ||rtmonitor.kugou.com^
 ||rubiconproject.com^
 ||rudder-tracking.rudderstack.com^
@@ -3787,6 +3884,7 @@
 ||s.so.360.cn^
 ||safebrowsing.urlsec.qq.com^
 ||sales-pop-dot-autoketing-production-sdk.appspot.com^
+||saltsabar.openapp.link^
 ||sax.mobile.sina.cn^
 ||sax.sina.cn^
 ||sax1.sina.com.cn^
@@ -3808,6 +3906,7 @@
 ||scribe.twitter.com^
 ||sdfp.snssdk.com^
 ||sdk-analytics-web.cloud.itau.com.br^
+||sdk-config.tanx.com^
 ||sdk.look.360.cn^
 ||sdk.m.youku.com^
 ||sdkapp.mobile.sina.cn^
@@ -3825,6 +3924,7 @@
 ||secureflashplayerfeedback.adobe.com^
 ||securemetrics.apple.com^
 ||security-owasp-kit.surge.sh^
+||sefkal.openapp.link^
 ||segment.io^
 ||sensors.cloud.tencent.com^
 ||sensorsdata.cn^
@@ -3861,6 +3961,7 @@
 ||sjarvis.taobao.com^
 ||sjh.baidu.com^
 ||skdisplay.jd.com^
+||skosgrill.openapp.link^
 ||slog.sina.cn^
 ||slog.sina.com.cn^
 ||sm.toutiao.com^
@@ -3934,6 +4035,7 @@
 ||stat.y.qq.com^
 ||static-s.iqiyi.com^
 ||static-tracking.klaviyo.com^
+||static.alimama.com^
 ||static.g.iqiyi.com^
 ||static.parsely.com^
 ||static1.searchbox.baidu.com^
@@ -3967,10 +4069,12 @@
 ||strikeadcdn.s3.amazonaws.com^
 ||stripe-webhook-pro.surge.sh^
 ||su.bdstatic.com^
+||subito.openapp.link^
 ||sunlightmetrics.b-cdn.net^
 ||supabase-rls-kit.surge.sh^
 ||supportmetrics.apple.com^
 ||suvset.sohu.com^
+||sxarakia.openapp.link^
 ||sxcdn1.herokuapp.com^
 ||sxcdn5.herokuapp.com^
 ||sync.mobojoy.baidu.com^
@@ -3979,20 +4083,23 @@
 ||system-beta.b-cdn.net^
 ||t-adx.52qumao.com^
 ||t-analytics.com^
+||t.alimama.com^
 ||t.e.x.com^
 ||t.l.qq.com^
 ||t.sj.qq.com^
 ||ta.qq.com^
 ||ta.yangkeduo.com^
 ||taboola.com^
+||tagourounakia.openapp.link^
 ||taiji.sina.cn^
 ||tajs.qq.com^
 ||talkingdata.com^
 ||talpa-analytics.com^
-||tanx.com^
 ||taobao.qq.com^
 ||target-us.samsung.com^
+||targetemsecure.blob.core.windows.net^
 ||targetlr.adobe.com^
+||tasteeat.openapp.link^
 ||tbm.snssdk.com^
 ||tcbox.baidu.com^
 ||tcss.qq.com^
@@ -4029,10 +4136,12 @@
 ||test-applink.batterii.com^
 ||test-landing-page-122122.email-disney.cjm.adobe.com^
 ||test.activity.windows.com^
+||test.openapp.link^
 ||test.ott.youku.com^
 ||textlink.simba.taobao.com^
 ||the-lead-tracker.com^
 ||third-tracking.com^
+||thraka.openapp.link^
 ||threejs-webgl-pro.surge.sh^
 ||timejs.game.163.com^
 ||tj.b.qq.com^
@@ -4058,6 +4167,7 @@
 ||tns.simba.taobao.com^
 ||tob-tracker.yximgs.com^
 ||toblog.snssdk.com^
+||tommys.openapp.link^
 ||tongji-res.meizu.com^
 ||tongji-res1.meizu.com^
 ||tongji.114com.cc^
@@ -4079,6 +4189,7 @@
 ||toolbar.baidu.com^
 ||toolbar.msn.com^
 ||tools.3g.qq.com^
+||toruk.tanx.com^
 ||toutiao-frontier.snssdk.com^
 ||tpa-hcdn.iqiyi.com^
 ||tpush.html5.qq.com^
@@ -4545,6 +4656,7 @@
 ||unionimage.baidu.com^
 ||unionsug.baidu.com^
 ||unitelogreport.reader.qq.com^
+||unsubscribe.openapp.link^
 ||update.mobile.kugou.com^
 ||uploadlog.p2p.qq.com^
 ||uranus.jd.com^
@@ -4604,6 +4716,7 @@
 ||vortex.data.microsoft.com^
 ||vp.html5.qq.com^
 ||vpic.video.qq.com^
+||vrasto.openapp.link^
 ||vstat.my.tv.sohu.com^
 ||vstat.v.blog.sohu.com^
 ||vwonwkaqvq-a.global.ssl.fastly.net^
@@ -4651,7 +4764,6 @@
 ||win1710.ipv6.microsoft.com^
 ||win8.ipv6.microsoft.com^
 ||windows-desktop-backend-fastify-javascript-openapi-testing-tdd.surge.sh^
-||windows.net^
 ||winonexd.b-cdn.net^
 ||wip3.adobe.com^
 ||wisepush.video.baidu.com^
@@ -4678,6 +4790,7 @@
 ||wxsnsdy.video.qq.com^
 ||x.da.mgtv.com^
 ||x.jd.com^
+||xblgdvrassets3010.blob.core.windows.net^
 ||xdcs-collector.ximalaya.com^
 ||xiaozzz.oss-me-east-1.aliyuncs.com^
 ||xlog.jd.com^
