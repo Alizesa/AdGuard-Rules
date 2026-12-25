@@ -1,0 +1,123 @@
+! Title: Alizesa manual supplement rules
+! Description: Manually added strict blocking rules (from AdGuard activity), maintained by Muse as a supplement to refined core + longtail-new. Source log: 2026-12-25.
+! Version: 20261225
+! TimeUpdated: 2026-12-25T00:00:00+00:00
+! Expires: 1 day (update frequency)
+! Homepage: https://github.com/Alizesa/AdGuard-Rules
+! Total lines: 115
+
+-applog*.fqnovel.com^
+0.0.0.0 abtest3-misc.zijieapi.com
+0.0.0.0 ads5-normal.zijieapi.com
+0.0.0.0 api-e189.21cn.com
+0.0.0.0 api5-normal.fqnovel.com
+0.0.0.0 appcfg.v.qq.com
+0.0.0.0 bk.info.zb.qq.com
+0.0.0.0 cgi.connect.qq.com
+0.0.0.0 circlevideo2.photo.qq.com
+0.0.0.0 cmgate.vip.qq.com
+0.0.0.0 d.url.cn
+0.0.0.0 dig.bdurl.net
+0.0.0.0 effect.snssdk.com
+0.0.0.0 gw.alicdn.com
+0.0.0.0 gxh.material.qq.com
+0.0.0.0 ichannel.snssdk.com
+0.0.0.0 id6.me
+0.0.0.0 info.zb.qq.com
+0.0.0.0 is.snssdk.com
+0.0.0.0 iv6.gtimg.cn
+0.0.0.0 lf-fe.fqnovelstatic.com
+0.0.0.0 lf-normal-gr-sourcecdn.bytegecko.com
+0.0.0.0 lf-sourcecdn-tos.bytegecko.com
+0.0.0.0 lf-webcast-gr-sourcecdn.bytegecko.com
+0.0.0.0 lf3-reading.fqnovelpic.com
+0.0.0.0 lf6-reading.fqnovelpic.com
+0.0.0.0 log5-applog.fqnovel.com
+0.0.0.0 masdkv6.3g.qq.com
+0.0.0.0 mon11-misc.fqnovel.com
+0.0.0.0 p3-novel-sign.byteimg.com
+0.0.0.0 p3-novel.byteimg.com
+0.0.0.0 p3-reading-sign.fqnovelpic.com
+0.0.0.0 p6-novel-sign.byteimg.com
+0.0.0.0 p6-novel.byteimg.com
+0.0.0.0 pic.ugcimg.cn
+0.0.0.0 pinyin.voicecloud.cn
+0.0.0.0 pitaya.bytedance.com
+0.0.0.0 praisewindow.ugsdk.cn
+0.0.0.0 public.gdtimg.com
+0.0.0.0 qappcenterv6.3g.qq.com
+0.0.0.0 qh.qlogo.cn
+0.0.0.0 qq-web.cdn-go.cn
+0.0.0.0 qq.ugcimg.cn
+0.0.0.0 qqdata.ab.qq.com
+0.0.0.0 rdelivery.qq.com
+0.0.0.0 rtlog5-applog.fqnovel.com
+0.0.0.0 settings.ttwebview.com
+0.0.0.0 static-res.qq.com
+0.0.0.0 tangram-1251316161.file.myqcloud.com
+0.0.0.0 tianquan.gtimg.cn
+0.0.0.0 time1.cloud.tencent.com
+0.0.0.0 time2.cloud.tencent.com
+0.0.0.0 time3.cloud.tencent.com
+0.0.0.0 time4.cloud.tencent.com
+0.0.0.0 time5.cloud.tencent.com
+0.0.0.0 tnc3-alisc1.bytedance.com
+0.0.0.0 vcs.zijieapi.com
+0.0.0.0 vod-settings.bytedanceapi.com
+0.0.0.0 wa.qq.com
+0.0.0.0 whoami.akamai.net
+0.0.0.0 www.bytedance.com
+0.0.0.0 zlink.ugsdk.cn
+0.0.0.0 zplan.gtimg.cn
+||ads*-normal*.zijieapi.com^
+||analytics.oceanengine.com^
+||api-fp-retry-bj.fengkongcloud.com^
+||applog.uc.cn^
+||audid-api.taobao.com^
+||beacon.qq.com^
+||bkvv.video.qq.com^
+||cnlogs.umengcloud.com^
+||collector.github.com^
+||configsvr.msf.3g.qq.com^
+||data.hicloud.com^
+||dorangesource.alicdn.com^
+||e.qq.com^
+||feedback-c.zijieapi.com^
+||fourier.taobao.com^
+||fp-it.fengkongcloud.com^
+||gdt.qq.com^
+||getui.com^
+||getui.net^
+||gxh.material.qq.com^$app=com.tencent.mobileqq
+||h-adashx.ut.taobao.com^
+||log-auth.zztfly.com^
+||log.tbs.qq.com^
+||log.voicecloud.cn^
+||loggw.alipaydns.com^
+||logupdate.avlyun.sec.miui.com^
+||mon*-misc.fqnovel.com^
+||mon.zijieapi.com^
+||monsetting.toutiao.com^
+||mssdk*.zijieapi.com^
+||mum.alibabachengdun.com^
+||polaris.zijieapi.com^
+||pub.idqqimg.com^$app=com.tencent.mobileqq
+||px.ucweb.com^
+||rmonitor.qq.com^
+||rumt-zh.com^
+||showv6.gtimg.cn^$app=com.tencent.mobileqq
+||snowflake.qq.com^
+||static.cloudflareinsights.com^
+||timon.zijieapi.com^
+||tnc*.zijieapi.com^
+||tp2p.kg.qq.com^
+||tpstelemetry.tencent.com^
+||trace.qq.com^
+||twns.p2ptun.qq.com^
+||umeng.com^
+||upc.zztfly.com^
+||update.miui.com^
+||vv.video.qq.com^
+||woodpecker.uc.cn^
+||yun-hl.3g.qq.com^
+||zijieapi.com^
