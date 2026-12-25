@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v6
         with:
@@ -40,9 +42,17 @@ jobs:
           echo "--- result ---"
           wc -l antiad-deduped.txt
 
+      - name: Build refined subscriptions
+        run: |
+          if [ ! -f first-seen.json ]; then
+            python scripts/build_refined.py --bootstrap
+          fi
+          python scripts/build_refined.py
+          wc -l refined/*.txt
+
       - name: Commit result if changed
         run: |
-          git add antiad-deduped.txt
+          git add antiad-deduped.txt first-seen.json refined/
           if git diff --cached --quiet; then
             echo "No change in the deduplicated list."
           else
@@ -69,6 +79,7 @@ jobs:
           rm -rf "$RUNNER_TEMP/ghpages"
           mkdir -p "$RUNNER_TEMP/ghpages"
           cp antiad-deduped.txt "$RUNNER_TEMP/ghpages/"
+          cp -r refined "$RUNNER_TEMP/ghpages/"
           touch "$RUNNER_TEMP/ghpages/.nojekyll"
           cd "$RUNNER_TEMP/ghpages"
           git init -q

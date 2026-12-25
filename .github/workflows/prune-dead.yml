@@ -1,0 +1,48 @@
+name: Prune dead domains
+
+on:
+  schedule:
+    # weekly, Sunday 04:23 UTC = 12:23 Beijing. A domain needs NXDOMAIN on
+    # all resolvers in two consecutive scans before dedupe.py drops it, so
+    # pruning takes effect from the second weekly run after a domain dies.
+    - cron: '23 4 * * 0'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prune-dead
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    # 61k domains, first pass single-resolver, candidates cross-checked on
+    # two more. Usually well under 30 minutes; headroom for slow resolvers.
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Scan for dead domains
+        run: |
+          python scripts/prune_dead.py
+          echo "--- state ---"
+          python -c "import json; d=json.load(open('dead-domains.json'))['domains']; print('tracked:', len(d), 'confirmed dead:', sum(1 for s in d.values() if s >= 2))"
+
+      - name: Commit state if changed
+        run: |
+          git add dead-domains.json
+          if git diff --cached --quiet; then
+            echo "No change in dead-domain state."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore: update dead-domain scan state $(date -u +%Y-%m-%d)"
+            git pull --rebase --autostash origin main || true
+            git push
+          fi
