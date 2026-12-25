@@ -66,6 +66,26 @@ https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/antiad-deduped.txt
   仅在 **没有** 全域名 `@@` 例外指向该域名或其父域名时生效；
 - anti-AD 自身的 `@@` 放行规则与含通配符的规则**原样保留**，去重不会丢失 anti-AD 明确添加的行为。
 
+## 死域名裁剪（保守版）
+
+anti-AD 是多年积累的列表，其中一部分域名早已失效（NXDOMAIN，域名不存在），
+拦了也白拦，只增加 AdGuard 的内存与编译负担。2026-12-25 抽样检测
+（Google DoH，n=1000）显示去重后列表约 17% 为 NXDOMAIN。
+
+本项目每周自动扫描一次（`.github/workflows/prune-dead.yml` +
+`scripts/prune_dead.py`），判定标准刻意保守：
+
+- 域名必须在 **Google、Cloudflare、AliDNS 三个解析器上同时返回
+  NXDOMAIN**，且**连续两次周扫描**都如此，才会被剔除；
+- NODATA（域名存在但无地址记录）、SERVFAIL、超时一律保留，不剔除；
+- 状态保存在 `dead-domains.json`（域名 → 连续 NXDOMAIN 次数）；
+  域名哪天恢复解析，次数自动清零，规则随之回来；
+- 扫描出现异常比例（疑似解析器故障）时整轮放弃，不更新状态。
+
+剔除在每日去重时生效（`dedupe.py` 读取 `dead-domains.json`）。
+不想启用裁剪的话，停用 prune-dead workflow 并删除 `dead-domains.json`
+即可，列表恢复为纯去重结果。
+
 ## 手动运行
 
 ```bash
