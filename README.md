@@ -107,12 +107,53 @@ anti-AD 是多年积累的列表，其中一部分域名早已失效（NXDOMAIN�
 | [longtail-new](https://alizesa.github.io/AdGuard-Rules/refined/longtail-new.txt) | 首见日期晚于 bootstrap（2026-08-12）的未知归属域名，大概率是新增投放；单调分层，不会随年龄掉出 | 2,200 |
 | [longtail-legacy](https://alizesa.github.io/AdGuard-Rules/refined/longtail-legacy.txt) | 首见日期即 bootstrap 的未知归属域名（真实年龄未知，大概率较老） | 20,400 |
 
-备用地址（GitHub raw，永远实时）把 `https://alizesa.github.io/AdGuard-Rules/`
-换成 `https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/` 即可
-（例如 `.../main/refined/core.txt`）。
-
 推荐的最小组合是 **core + longtail-new**（约 6,500 条，比原订阅
 少约 76%）；有广告漏出再补订 longtail-legacy。三个全订等于原订阅。
+
+### 订阅地址（在 AdGuard App 中添加自定义过滤器时填写）
+
+**首选（GitHub Pages，更新即时，国内访问一般可用）：**
+
+core：
+
+```
+https://alizesa.github.io/AdGuard-Rules/refined/core.txt
+```
+
+longtail-new：
+
+```
+https://alizesa.github.io/AdGuard-Rules/refined/longtail-new.txt
+```
+
+longtail-legacy：
+
+```
+https://alizesa.github.io/AdGuard-Rules/refined/longtail-legacy.txt
+```
+
+**备用（GitHub raw，永远实时）：**
+
+core：
+
+```
+https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/refined/core.txt
+```
+
+longtail-new：
+
+```
+https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/refined/longtail-new.txt
+```
+
+longtail-legacy：
+
+```
+https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/refined/longtail-legacy.txt
+```
+
+> 在 AdGuard App 里：细化订阅与原订阅**二选一**——不要同时订阅原订阅和细化订阅，
+> 否则规则会重复叠加。推荐先只订 core + longtail-new，有广告漏出再补订 longtail-legacy。
 
 说明：
 
