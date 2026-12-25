@@ -98,17 +98,18 @@ anti-AD 是多年积累的列表，其中一部分域名早已失效（NXDOMAIN�
 
 原订阅不变。另有一组细化订阅，把去重后的规则拆开按需订——大部分规则
 在单台设备上从未命中，却全部被加载，拆开可以减少 AdGuard 的内存与
-编译负担。拆分是无重叠、全覆盖的：三个细化文件合并后与原订阅**逐条
+编译负担。拆分是无重叠、全覆盖的：四个细化文件合并后与原订阅**逐条
 一致**（父域名合并默认关闭）。
 
 | 订阅 | 内容 | 约条数 |
 | --- | --- | --- |
 | [core](https://alizesa.github.io/AdGuard-Rules/refined/core.txt) | 能认出归属的规则：广告 SDK、归因、统计追踪、网站广告子域名、大厂子域名、CDN 托管，及 @@ 例外 | 4,300 |
 | [longtail-new](https://alizesa.github.io/AdGuard-Rules/refined/longtail-new.txt) | 首见日期晚于 bootstrap（2026-08-12）的未知归属域名，大概率是新增投放；单调分层，不会随年龄掉出 | 2,200 |
-| [longtail-legacy](https://alizesa.github.io/AdGuard-Rules/refined/longtail-legacy.txt) | 首见日期即 bootstrap 的未知归属域名（真实年龄未知，大概率较老） | 20,400 |
+| [longtail-warm](https://alizesa.github.io/AdGuard-Rules/refined/longtail-warm.txt) | 老长尾里带正向信号的域名：同一根下 ≥5 条、根或品牌在 core 出现过、域名含广告/追踪词、或被 OISD small / HaGeZi multi 覆盖 | 5,200 |
+| [longtail-cold](https://alizesa.github.io/AdGuard-Rules/refined/longtail-cold.txt) | 其余没有任何信号的老长尾 | 15,100 |
 
-推荐的最小组合是 **core + longtail-new**（约 6,500 条，比原订阅
-少约 76%）；有广告漏出再补订 longtail-legacy。三个全订等于原订阅。
+推荐的最小组合是 **core + longtail-new + longtail-warm**（约 1.17 万条，
+比原订阅少约 56%）；有广告漏出再补订 longtail-cold。四个全订等于原订阅。
 
 ### 订阅地址（在 AdGuard App 中添加自定义过滤器时填写）
 
@@ -126,10 +127,16 @@ longtail-new：
 https://alizesa.github.io/AdGuard-Rules/refined/longtail-new.txt
 ```
 
-longtail-legacy：
+longtail-warm：
 
 ```
-https://alizesa.github.io/AdGuard-Rules/refined/longtail-legacy.txt
+https://alizesa.github.io/AdGuard-Rules/refined/longtail-warm.txt
+```
+
+longtail-cold：
+
+```
+https://alizesa.github.io/AdGuard-Rules/refined/longtail-cold.txt
 ```
 
 **备用（GitHub raw，永远实时）：**
@@ -146,21 +153,29 @@ longtail-new：
 https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/refined/longtail-new.txt
 ```
 
-longtail-legacy：
+longtail-warm：
 
 ```
-https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/refined/longtail-legacy.txt
+https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/refined/longtail-warm.txt
+```
+
+longtail-cold：
+
+```
+https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/refined/longtail-cold.txt
 ```
 
 > 在 AdGuard App 里：细化订阅与原订阅**二选一**——不要同时订阅原订阅和细化订阅，
-> 否则规则会重复叠加。推荐先只订 core + longtail-new，有广告漏出再补订 longtail-legacy。
+> 否则规则会重复叠加。推荐先只订 core + longtail-new + longtail-warm，有广告漏出再补订 longtail-cold。
 
 说明：
 
 - 分类靠词典加启发式（`scripts/classify.py`）。加入 AdGuard DNS 过滤器
   作为去重基准后，原本占比最大的廉价 TLD（.site/.online/.space/.website）
   几乎全部被覆盖，因此取消了 cheap-tld 桶；剩余长尾只按「首次出现时间」
-  （`first-seen.json`，由 git 历史回溯 + 每日维护）分成 new / legacy。
+  （`first-seen.json`，由 git 历史回溯 + 每日维护）分成 new / legacy，
+  再把 legacy 按确定性信号拆成 warm / cold（信号不依赖 AdGuard 日志，
+  每天自动重算，不会漂移）。
 - `longtail-new` 是**单调**分层：首见日期晚于 bootstrap 日期的未知归属
   域名永远留在 new，不会像滚动 90 天窗口那样每天漏出一批。
 - 默认**不做父域名合并**，细化文件是原订阅的精确拆分。需要更紧凑时
@@ -171,11 +186,10 @@ https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/refined/longtail-le
 
 ## 补充订阅（supplement，core + new 的缺口补丁）
 
-只订细化订阅 core + longtail-new 时，相对于原订阅会漏掉 longtail-legacy
-里实际命中的那一小部分。`supplement.txt` 就是这部分缺口的补丁：从
-作者的 AdGuard 活动日志中提取**确实命中过的 legacy 规则**，由 Muse
-单独维护。订 core + new + supplement，效果接近原订阅，但加载量只有
-约 6,600 条。
+`supplement.txt` 是作者 AdGuard 活动日志中命中的 legacy 规则的手工补充，
+由 Muse 按需维护；现在 legacy 已拆成 `longtail-warm`（自动覆盖了首版日志
+命中的 4 条）和 `longtail-cold`，推荐直接订 core + new + warm，supplement
+仅在 warm 仍有漏拦时作为额外补丁使用。
 
 订阅地址：
 
@@ -188,9 +202,9 @@ https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/supplement.txt
 - 本文件**不包含**作者手动添加的严格规则（那些只留在作者自己的
   AdGuard 里）；内容全部来自原订阅的 legacy 分档，是其子集。
 - 首版 4 条（2026-12-25 约 12 小时日志中命中的 legacy 规则）；
-  维护方式：作者定期把 AdGuard 日志邮件发给 Muse，Muse 从日志中
-  提取新的 legacy 命中并入、长期未命中的提出移除，不改动任何代码
-  与流水线。
+  这 4 条现在都已落入 `longtail-warm`。维护方式：作者需要时把 AdGuard
+  日志发给 Muse，Muse 从日志中提取新的 cold 命中并入、长期未命中的提出
+  移除，不改动任何代码与流水线。
 - 缺口大小取决于个人使用习惯，本文件按作者设备命中情况维护，
   其他人参考意义有限。
 
@@ -205,6 +219,9 @@ for id in 2 3 11 19 20 21 224; do
     "https://filters.adtidy.org/android/filters/${id}_optimized.txt"
 done
 curl -fsSL -o lists/adguard_15.txt https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt
+# 可选：warm/cold 拆分用的公开列表（缺省时跳过对应信号）
+curl -fsSL -o lists/oisd-small.txt https://small.oisd.nl/
+curl -fsSL -o lists/hagezi-multi.txt https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/multi.txt
 python scripts/dedupe.py
 # 首次需要从 git 历史回溯首见日期（需要完整历史，仓库不大）
 python scripts/build_refined.py --bootstrap

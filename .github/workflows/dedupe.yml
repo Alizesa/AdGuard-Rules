@@ -37,6 +37,11 @@ jobs:
           # AdGuard DNS filter (App: DNS filtering -> DNS filters -> AdGuard DNS filter)
           curl -fsSL --retry 3 --max-time 120 -o lists/adguard_15.txt \
             https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt
+          # public blocklists used only as a warm signal for longtail split
+          curl -fsSL --retry 3 --max-time 120 -o lists/oisd-small.txt \
+            https://small.oisd.nl/
+          curl -fsSL --retry 3 --max-time 120 -o lists/hagezi-multi.txt \
+            https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/multi.txt
           wc -l lists/*.txt
 
       - name: Run deduplication

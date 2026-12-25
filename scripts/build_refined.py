@@ -15,15 +15,19 @@ Partition (precedence order, disjoint and exhaustive):
                        date (--bootstrap-date, default 2026-08-12) - likely
                        active; monotonic, so a domain never falls out of this
                        bucket as it ages
-  longtail-legacy.txt  the rest: unknown-owner domains whose first-seen date
-                       is the bootstrap date (real age unknown, likely old)
+  longtail-warm.txt    legacy unknown-owner domains with a positive signal:
+                       >= 5 rules under one root, root or brand seen in core,
+                       an ad/tracking token in the name, or covered by a
+                       public blocklist (--public-list, e.g. OISD small,
+                       HaGeZi multi)
+  longtail-cold.txt    the rest: legacy unknown-owner domains with no signal
 
-Suggested minimal setup: core + longtail-new. Add longtail-legacy only if
-ads slip through.
+Suggested minimal setup: core + longtail-new + longtail-warm. Add
+longtail-cold only if ads still slip through.
 
 Parent merging is DISABLED by default (--merge-threshold 0): the refined
 files are an exact partition of the original rules, so subscribing to all
-three equals the original subscription. An optional compact mode
+of them equals the original subscription. An optional compact mode
 (--merge-threshold N) collapses >= N subdomain rules under one root into a
 single parent rule, but only for roots classified as sdk/tracking (never
 for unknown-owner, big-platform, CDN or attribution roots), because
@@ -42,6 +46,7 @@ Usage:
                                     [--state first-seen.json]
                                     [--outdir refined]
                                     [--bootstrap-date 2026-08-12]
+                                    [--public-list lists/oisd-small.txt]
                                     [--merge-threshold 0]
 """
 
@@ -62,8 +67,69 @@ RE_BLOCK = re.compile(r"^\|\|([a-z0-9.\-]+)\^$")
 FILES = {
     "core": "identifiable rules (SDK/attribution/tracking/web/big-platform/CDN) + exceptions",
     "longtail-new": "unknown-owner domains first seen after the bootstrap date (likely active)",
-    "longtail-legacy": "unknown-owner domains first seen at the bootstrap date (real age unknown)",
+    "longtail-warm": "legacy unknown-owner domains with a positive signal (shared root, brand in core, ad/tracking token, or public blocklist)",
+    "longtail-cold": "remaining legacy unknown-owner domains with no positive signal",
 }
+
+# --- warm/cold signals for legacy domains -----------------------------------
+WARM_ROOT_MIN = 5  # >= N rules under one registrable root
+WARM_TOKEN_RE = re.compile(
+    r"(^|[.\-])(ad|ads|adv|adserver|adservice|adnetwork|adsdk|adunion|"
+    r"adplatform|ssp|dsp|adx|adexchange|advertising|advertisement|"
+    r"analytics|tracking|tracker|stat|stats|statistic|statistics|tongji|"
+    r"telemetry|metrics|metric|beacon|collector|collect|applog|log|logs|"
+    r"report|reporting|monitor|monitoring|click|clicks|event|events|pixel|"
+    r"imp|impression|trace|tracing|apm|crash|rum|view|views|exposure)"
+    r"([.\-]|$)")
+
+
+def load_public_domains(paths):
+    """Load ||domain^ rules from extra blocklists (used as a warm signal)."""
+    domains = set()
+    for path in paths:
+        if not os.path.isfile(path):
+            print(f"WARNING: public list {path} missing - skipped")
+            continue
+        count = 0
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for raw in f:
+                line = raw.strip()
+                if not line or line.startswith(("!", "#", "[", "@@")):
+                    continue
+                m = re.match(r"^\|\|([a-z0-9.\-]+)\^?(\$.*)?$", line)
+                if m:
+                    domains.add(m.group(1).lower())
+                    count += 1
+        print(f"public list {path}: {count} domains")
+    return domains
+
+
+def is_covered(domain, block_set):
+    """True if domain or any parent is in block_set."""
+    parts = domain.split(".")
+    return any(".".join(parts[i:]) in block_set for i in range(len(parts)))
+
+
+def split_legacy(legacy, core, public):
+    """Split legacy domains into (warm, cold) by deterministic signals."""
+    roots = defaultdict(int)
+    for d in legacy:
+        roots[registrable(d)] += 1
+    core_roots = {registrable(d) for d in core}
+    core_brands = {registrable(d).split(".")[0] for d in core}
+    warm, cold = [], []
+    for d in legacy:
+        root = registrable(d)
+        brand = root.split(".")[0]
+        if (roots[root] >= WARM_ROOT_MIN
+                or root in core_roots
+                or brand in core_brands
+                or WARM_TOKEN_RE.search(d)
+                or is_covered(d, public)):
+            warm.append(d)
+        else:
+            cold.append(d)
+    return sorted(warm), sorted(cold)
 
 
 def bootstrap_state(list_path, state_path):
@@ -152,6 +218,10 @@ def main():
                              "unknown; unknown-owner domains first seen after it "
                              "go to longtail-new. Default: the bootstrap date "
                              "recorded in first-seen.json, else 2026-08-12")
+    parser.add_argument("--public-list", action="append", default=None,
+                        help="extra blocklist used as a warm signal for legacy "
+                             "domains (repeatable; default: lists/oisd-small.txt "
+                             "and lists/hagezi-multi.txt if present)")
     parser.add_argument("--merge-threshold", type=int, default=0,
                         help="compact mode: collapse >= N subdomains into the "
                              "parent rule (only sdk/tracking roots); 0 = off")
@@ -218,7 +288,7 @@ def main():
           f"after it go to longtail-new)")
 
     # --- partition -----------------------------------------------------------
-    buckets = {name: [] for name in FILES}
+    buckets = {"core": [], "longtail-new": [], "longtail-legacy": []}
     for d in domains:
         cat = classify(d)
         if cat != "unknown":
@@ -227,6 +297,15 @@ def main():
             buckets["longtail-new"].append(d)
         else:
             buckets["longtail-legacy"].append(d)
+
+    public_paths = args.public_list
+    if public_paths is None:
+        public_paths = [p for p in ("lists/oisd-small.txt", "lists/hagezi-multi.txt")
+                        if os.path.isfile(p)]
+    public = load_public_domains(public_paths)
+    warm, cold = split_legacy(buckets.pop("longtail-legacy"), buckets["core"], public)
+    buckets["longtail-warm"] = warm
+    buckets["longtail-cold"] = cold
 
     total_partitioned = sum(len(v) for v in buckets.values())
     if total_partitioned != len(domains):
