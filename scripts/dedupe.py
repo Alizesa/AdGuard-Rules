@@ -21,7 +21,7 @@ Conservative on purpose:
 
 Usage:
     python scripts/dedupe.py [--lists-dir lists] [--output antiad-deduped.txt]
-                             [--no-parent]
+                             [--no-parent] [--dead-file dead-domains.json]
 
 Expected files inside --lists-dir:
     anti-ad.txt            <- https://anti-ad.net/adguard.txt
@@ -36,6 +36,7 @@ Expected files inside --lists-dir:
 
 import argparse
 import datetime
+import json
 import os
 import re
 import sys
@@ -117,6 +118,10 @@ def main():
     parser.add_argument("--output", default="antiad-deduped.txt", help="output list path")
     parser.add_argument("--no-parent", action="store_true",
                         help="do not treat a parent-domain rule as covering subdomains")
+    parser.add_argument("--dead-file", default="dead-domains.json",
+                        help="dead-domain streak state from prune_dead.py; "
+                             "domains with streak >= 2 are excluded "
+                             "(missing file = no pruning)")
     args = parser.parse_args()
 
     antiad_path = os.path.join(args.lists_dir, "anti-ad.txt")
@@ -181,16 +186,31 @@ def main():
     print(f"anti-AD: {len(block_rules)} `||domain^` blocking rules, "
           f"{len(preserved)} other lines kept verbatim")
 
+    # --- confirmed dead domains (see scripts/prune_dead.py) -------------------
+    # Only domains NXDOMAIN on three resolvers in two consecutive weekly
+    # scans (streak >= 2) are excluded. Missing state file = no pruning,
+    # so this stays a no-op until the first two scans have run.
+    dead = set()
+    if os.path.isfile(args.dead_file):
+        with open(args.dead_file, encoding="utf-8") as f:
+            state = json.load(f).get("domains", {})
+        dead = {d for d, streak in state.items() if streak >= 2}
+        print(f"dead-domain state: {len(state)} tracked, "
+              f"{len(dead)} confirmed dead (streak >= 2)")
+
     # --- remove redundant blocking rules --------------------------------------
     kept = []
     removed = 0
+    pruned = 0
     seen = set()
     for domain, original in block_rules:
         if domain in seen:  # duplicate inside anti-AD itself
             removed += 1
             continue
         seen.add(domain)
-        if is_blocked_by_adguard(domain, all_blocks, all_exceptions, use_parent):
+        if domain in dead:
+            pruned += 1
+        elif is_blocked_by_adguard(domain, all_blocks, all_exceptions, use_parent):
             removed += 1
         else:
             kept.append(original)
@@ -211,7 +231,10 @@ def main():
         "",
         "! Source: https://anti-ad.net/adguard.txt",
         "! Deduplicated against AdGuard official filters - keep these enabled in the AdGuard app:",
-    ] + [f"!   {fid}: {fname}" for fid, fname in ADGUARD_FILTERS] + [
+    ] + [f"!   {fid}: {fname}" for fid, fname in ADGUARD_FILTERS] + ([
+        f"! Dead domains pruned: {pruned} (NXDOMAIN on 3 resolvers in 2 "
+        f"consecutive weekly scans, see dead-domains.json)",
+    ] if pruned else []) + [
         "",
         *preserved,
         "",
@@ -223,6 +246,7 @@ def main():
     print(f"\nkept {len(kept)} blocking + {len(preserved)} other lines = {total} total")
     print(f"removed {removed} redundant rules (out of {len(block_rules)}) = "
           f"{removed / len(block_rules) * 100:.1f}% of blocking rules")
+    print(f"pruned {pruned} confirmed dead domains")
     print(f"wrote {args.output}")
 
 
