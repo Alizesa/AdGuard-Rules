@@ -4,7 +4,7 @@
 ! TimeUpdated: 2026-12-22T23:24:45+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 4374
+! Total lines: 4375
 
 @@||ad.azure.com^
 @@||ads.finance^
@@ -641,6 +641,7 @@
 ||analytics.msn.com^
 ||analytics.multithread.studio^
 ||analytics.myhermes.de^
+||analytics.net.dz.jumia.com^
 ||analytics.netralex.com^
 ||analytics.nike.com^
 ||analytics.okazii.ro^
