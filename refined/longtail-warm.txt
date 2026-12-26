@@ -1,10 +1,10 @@
 ! Title: anti-AD refined - longtail-warm
 ! Description: legacy unknown-owner domains with a positive signal (shared root, brand in core, ad/tracking token, or public blocklist). Split from antiad-deduped.txt; the original subscription is unchanged.
-! Version: 20261222232445173588444
-! TimeUpdated: 2026-12-22T23:24:45+00:00
+! Version: 20261225230556649568956
+! TimeUpdated: 2026-12-25T23:05:56+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 5205
+! Total lines: 5199
 
 ||000dn.com^
 ||00oo00.com^
@@ -346,7 +346,6 @@
 ||adfox.yandex.ru^
 ||adfunds.org^
 ||adfunlink.com^
-||adfurikun.jp^
 ||adguanggao.eee114.com^
 ||adhouyi.com^
 ||adi.ni.com^
@@ -536,7 +535,6 @@
 ||ahhrtt.pixnet.net^
 ||ahov1.top^
 ||ai.yimg.jp^
-||aibici.com^
 ||aiclk.com^
 ||aidaicn.com^
 ||aider-res.meizu.com^
@@ -1398,6 +1396,7 @@
 ||crypto-pool.fr^
 ||crypto-webminer.com^
 ||crypto.egghead.link^
+||cryptobara.com^
 ||cryptonoter.com^
 ||cs-op.douyucdn.cn^
 ||cs.bankmillennium.pl^
@@ -1622,7 +1621,6 @@
 ||down.qqfarmer.com.cn^
 ||down10d.zol.com.cn^
 ||downali.game.uc.cn^
-||download.bt.cn^
 ||download.changhong.upgrade2.huan.tv^
 ||download.haozip.com^
 ||download.kbcard.com^
@@ -1724,7 +1722,6 @@
 ||ejieban.com^
 ||ejlytics.editorji.com^
 ||el.quizlet.com^
-||electri.billregulator.com^
 ||elijah.tantawy.app^
 ||eloqua.53.com^
 ||eloqua.roche.com^
@@ -2001,7 +1998,6 @@
 ||g993dvyzae.branch.salesfloor.net^
 ||ga.groc.press^
 ||gacraft.jp^
-||galeri3.arkitera.com^
 ||game-res.meizu.com^
 ||game.ifeng.com^
 ||game.loveota.com^
@@ -2237,7 +2233,6 @@
 ||heroesdom.com^
 ||hey.lt^
 ||hg5858.net^
-||hhbs.hhu.edu.cn^
 ||hi.inhaabit.com^
 ||hiido.com^
 ||hims1nice.com^
@@ -2259,12 +2254,10 @@
 ||hlms.ecologie.gouv.fr^
 ||hlog.bigda.com^
 ||hly.com^
-||hnjgdl.geps.glodon.com^
 ||hnol.net^
 ||hokuspokus.tarnkappe.info^
 ||hop.clickbank.net^
 ||hoplink.ksosoft.com^
-||host-195-103-203-106.business.telecomitalia.it^
 ||host-95-230-215-65.business.telecomitalia.it^
 ||host-95-255-114-11.business.telecomitalia.it^
 ||hostcontent.live^
@@ -2564,7 +2557,6 @@
 ||jwz.3conline.com^
 ||jy135.com^
 ||k5app.byjus.com^
-||k99.cc^
 ||kadlec.psjhealth.org^
 ||kaimaohong20.cn^
 ||kalstats.kaltura.com^
@@ -2971,6 +2963,7 @@
 ||match2one.net^
 ||mathtype.cn^
 ||matomo.cloud^
+||matomo3.org^
 ||matt.mercadolivre.com.br^
 ||maxclientstatapi.com^
 ||maxepv.com^
@@ -3536,7 +3529,6 @@
 ||prodvizhenie-adv.ozon.ru^
 ||profiling.martela.com^
 ||progmxs.com^
-||programandojuntos.us.tempcloudsite.com^
 ||promote.biz.weibo.cn^
 ||prooffactor.com^
 ||prop.astonvillanews.co.uk^
@@ -4481,6 +4473,7 @@
 ||t7z.cupid.ptqy.gitv.tv^
 ||ta.sanook.com^
 ||ta80.com^
+||tagdatax.com^
 ||tagging.sliponline.nl^
 ||tagging.steelseries.com^
 ||taggrs.io^
@@ -4559,6 +4552,7 @@
 ||theardent.group^
 ||thefatherofsalmon.com^
 ||thefontzone.com^
+||theholidayroads.com^
 ||theme.echovisuals.com^
 ||theroot.black.news^
 ||thesource.black.news^
@@ -5036,7 +5030,6 @@
 ||widgets.pinterest.com^
 ||widgets.recruitology.com^
 ||wild0army.com^
-||win.down.55kantu.com^
 ||winbaicai.com^
 ||windriversfiles.imeitools.com^
 ||wisepops.com^
@@ -5189,6 +5182,7 @@
 ||zanox.com.cn^
 ||zarget.com^
 ||zbz.m.qxs.la^
+||ze5.com^
 ||zergnet.com^
 ||zhangyumo.top^
 ||zhangyuyidong.cn^

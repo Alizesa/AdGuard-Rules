@@ -1,10 +1,10 @@
 ! Title: anti-AD refined - longtail-cold
 ! Description: remaining legacy unknown-owner domains with no positive signal. Split from antiad-deduped.txt; the original subscription is unchanged.
-! Version: 20261222232445173588444
-! TimeUpdated: 2026-12-22T23:24:45+00:00
+! Version: 20261225230556649568956
+! TimeUpdated: 2026-12-25T23:05:56+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 15147
+! Total lines: 15118
 
 ||0013.cc^
 ||001union.com^
@@ -114,7 +114,6 @@
 ||1357902.cn^
 ||13bt.info^
 ||13yg.cn^
-||14-0-204-188.static.pccw-hkt.com^
 ||142904.com^
 ||143nchrtl3.com^
 ||144.dragonparking.com^
@@ -1090,6 +1089,7 @@
 ||ahxhny.cn^
 ||aibangzs.com^
 ||aibantian.cn^
+||aibici.com^
 ||aidata.me^
 ||aidlifempowerment.com^
 ||aiia.xin^
@@ -1132,7 +1132,6 @@
 ||alidongxi.com^
 ||alienskins.cn^
 ||alifixed.cn^
-||alineeleuterio.com.br^
 ||alinks.outcomes4me.com^
 ||alinxc.com^
 ||alipay.dajiadou6.com^
@@ -1842,7 +1841,6 @@
 ||ar.fuxunb.com^
 ||ar.interiordefine.com^
 ||aran9midi.com^
-||ardguisser.com^
 ||ardmall.com^
 ||area.baomihua.com^
 ||arena-quantum.co.uk^
@@ -2274,7 +2272,6 @@
 ||blzsnd02.com^
 ||bmcm.ml^
 ||bmcm.pw^
-||bmdcompany.com^
 ||bmjjs.xzw.com^
 ||bmnr.pw^
 ||bmst.pw^
@@ -2292,7 +2289,6 @@
 ||bnc.squaretrade.com^
 ||bnc.thewaya.com^
 ||bnc.tripcody.com^
-||bnet-api.playm8ru.win^
 ||bnet.playm8ru.win^
 ||bnetds.cn^
 ||bnqt.com^
@@ -2634,7 +2630,6 @@
 ||callmewx.cn^
 ||callreports.com^
 ||calltouch.ru^
-||cambodiatouristservice.com^
 ||camelee.cn^
 ||campagne.enecozakelijk.nl^
 ||campaign-direct.ketsuatsu-taisaku.xyz^
@@ -2911,7 +2906,6 @@
 ||cloudtracer101.com^
 ||cls7.theushuaiaexperience.com^
 ||cltr.irlmail.org^
-||clubdetiroelpicarcho.com^
 ||cm-analysis.com^
 ||cm.nxtm.pl^
 ||cm.usatoday.com^
@@ -3160,7 +3154,6 @@
 ||content.youmiam.com^
 ||content22.citi.eu^
 ||contextly.com^
-||continentalgroup.net.in^
 ||continue.com^
 ||contractor-app.buildforce.com^
 ||controlcookies.com^
@@ -3336,7 +3329,6 @@
 ||crwan.applinzi.com^
 ||cryptaloot.pro^
 ||crypto-coins.info^
-||cryptobara.com^
 ||cryptoloot.pro^
 ||crystalapp.miguvideo.com^
 ||crystalmart.cn^
@@ -3407,7 +3399,6 @@
 ||czujjs.crownandcaliber.com^
 ||d-1.co^
 ||d.13mobi.com^
-||d.14yaa.com^
 ||d.39.net^
 ||d.517sccts.cn^
 ||d.biboi.cn^
@@ -3773,7 +3764,6 @@
 ||dl.connectedboat.eu^
 ||dl.correspondence.evernorth.com^
 ||dl.dinngo.co^
-||dl.dzqzd.com^
 ||dl.flipagram.com^
 ||dl.flipkartwholesale.com^
 ||dl.getdrivemark.com^
@@ -3885,7 +3875,6 @@
 ||down.dashendown.com^
 ||down.fwqlt.com^
 ||down.pcclear.com^
-||down.ruanmei.com^
 ||down.xiazaidc.com^
 ||down.xiazaiyuan.net^
 ||downlaod.xiaocen.com^
@@ -4613,7 +4602,6 @@
 ||ela-3-tnk.com^
 ||elastx.net^
 ||elinks.dice.com^
-||elisans.novayonetim.com^
 ||elmobot.eu^
 ||eloqua-uat.motorolasolutions.com^
 ||eloqua.binarytree.com^
@@ -5127,7 +5115,6 @@
 ||forms2.vistage.com^
 ||formulawire.com^
 ||formysql.com^
-||forspeed.onlinedown.net^
 ||foursixty.com^
 ||fovissstejavercancun.com^
 ||foxpush.net^
@@ -6162,7 +6149,6 @@
 ||hostingcloud.win^
 ||hot-stories.cn^
 ||hoteljune2026.blogspot.com^
-||hotelsep.blogspot.com^
 ||howsmyssl.com^
 ||hpco.6fai2.cn^
 ||hplkcs.emp-shop.no^
@@ -8509,7 +8495,6 @@
 ||ltg69t.com^
 ||lub-links.eyecue.io^
 ||lufax.com^
-||luizmatoso.com.br^
 ||lulumao.com.cn^
 ||lumeo.cn^
 ||luntan588.space^
@@ -9802,7 +9787,6 @@
 ||matching.targeterra.com^
 ||material.mtty.xin^
 ||math.meistercody.com^
-||matomo3.org^
 ||matterlytics.com^
 ||maui.shakaguide.com^
 ||mavic852.com^
@@ -10961,7 +10945,6 @@
 ||pjbjzf.com^
 ||pjh7.us.chantelle.com^
 ||pjogndc8ixoidna.360doc.cn^
-||pjsn.hi2.ro^
 ||pjtra.com^
 ||pk.zhuaji.org^
 ||pk840.com^
@@ -11515,7 +11498,6 @@
 ||refer.gober.app^
 ||refer.kheloapp.com^
 ||referforex.com^
-||refericon.pl^
 ||referral-ca.mixtiles.com^
 ||referral.50fin.in^
 ||referral.avena.io^
@@ -11619,7 +11601,6 @@
 ||rgiixp.sperry.com^
 ||rgyun.com^
 ||rh.greenbetterkids.com^
-||rheddh.com^
 ||rhoxnc.studentuniverse.com^
 ||riceck.cn^
 ||riderspin.com^
@@ -11913,7 +11894,6 @@
 ||scifc.mobi^
 ||sckxppzdm.com^
 ||sclick.6rooms.com^
-||scoala1gherla.ro^
 ||scoop.it^
 ||scorespro.com^
 ||scout.us2.salesloft.com^
@@ -12874,12 +12854,10 @@
 ||survey.io^
 ||survicate.com^
 ||susapi.dev.surepush.cn^
-||sutterpoint.com^
 ||suwoj.com^
 ||svem.cc^
 ||svip.shwxtw.com^
 ||svip.xsmy2.cn^
-||svirtual.sanviatorperu.edu.pe^
 ||svr-prc-01.com^
 ||svr007phz.com^
 ||sw-rail-7.com^
@@ -13040,7 +13018,6 @@
 ||ta.taxslayer.com^
 ||tactics.bainv.net^
 ||tadpull.com^
-||tagdatax.com^
 ||tagm.eduscho.at^
 ||tagmngrs.com^
 ||tags.aljazeera.com^
@@ -13240,7 +13217,6 @@
 ||thanecityfc.spyn.co^
 ||thank-you.io^
 ||thecounter.com^
-||theholidayroads.com^
 ||thejierou.net^
 ||thekat.se^
 ||thelovebucks.com^
@@ -13249,13 +13225,11 @@
 ||thepixelpioneer.com^
 ||thering.cn^
 ||thermstats.com^
-||thesalons.in^
 ||thesearchagency.net^
 ||thinktot.com^
 ||thirairtoaboats.net^
 ||thli43.cn^
 ||thztv.net^
-||tiacreation.club^
 ||tiads.time.com^
 ||tiandi.com^
 ||tianhuicun.com.cn^
@@ -14079,8 +14053,6 @@
 ||visvn.com^
 ||vivocha.com^
 ||viyouhui.com^
-||vizyonuniversitesi.com.tr^
-||vizyonuniversitesi.web.tr^
 ||vj0.42422277.com^
 ||vjjgpt.diamond.jp^
 ||vjksa.com^
@@ -15004,7 +14976,6 @@
 ||zdd-9.com^
 ||zdpeanut.com^
 ||zdtag.com^
-||ze5.com^
 ||zeddit.com^
 ||zedwhyex.com^
 ||zeerat.com^
