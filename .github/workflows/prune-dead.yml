@@ -2,9 +2,8 @@ name: Prune dead domains
 
 on:
   schedule:
-    # weekly, Sunday 04:23 UTC = 12:23 Beijing. A domain needs NXDOMAIN on
-    # all resolvers in two consecutive scans before dedupe.py drops it, so
-    # pruning takes effect from the second weekly run after a domain dies.
+    # Sunday 04:23 UTC = 12:23 Beijing. This job updates scan state only;
+    # the next daily build applies any newly confirmed removals or revivals.
     - cron: '23 4 * * 0'
   workflow_dispatch: {}
 

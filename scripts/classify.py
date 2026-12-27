@@ -5,8 +5,9 @@ Domain classification for the refined subscriptions.
 Dictionary-first, heuristics second, "unknown" otherwise. Classification is
 inherently approximate: rules are bare domains, and after deduplication the
 well-known SDK domains are mostly gone (AdGuard official filters cover
-them), so the long tail is largely unclassifiable by owner. That is fine -
-build_refined.py layers first-seen recency and TLD signals on top.
+them), so the long tail is largely unclassifiable by owner. build_refined.py
+splits unknown domains by first-seen date, then by root, brand, keyword
+and public blocklist signals.
 
 Categories: sdk / attribution / tracking / web / cdn / bigco / unknown.
 Maintained by hand: add suffix -> category entries to DICT as new ad
@@ -102,10 +103,6 @@ BIG_ROOTS = {
     "samsung.com", "americanexpress.com", "total.fr", "orange.fr",
     "free.fr", "snssdk.com", "mgtv.com",
 }
-
-# Cheap gTLDs heavily used by ad farms; together ~25% of the list.
-# Rarely host sites a user intentionally visits.
-CHEAP_TLDS = {"site", "online", "space", "website"}
 
 # Roots that must never be parent-merged (shared infrastructure / big
 # platforms where blocking the parent would overblock massively).

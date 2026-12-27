@@ -1,4 +1,4 @@
-"""Integrity checks and safe file replacement for subscription builds."""
+"""Shared subscription syntax, integrity checks and safe file replacement."""
 
 import re
 import sys
@@ -7,6 +7,9 @@ from contextlib import contextmanager
 from pathlib import Path
 
 
+# Only these unmodified anti-AD rules participate in deduplication, first-seen
+# tracking and DNS scans. Official and public lists have their own syntax.
+PLAIN_BLOCK = re.compile(r"^\|\|([a-z0-9.\-]+)\^$")
 TOTAL_HEADER = re.compile(r"!\s*Total lines\s*:\s*(.*)", re.IGNORECASE)
 
 

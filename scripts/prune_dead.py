@@ -13,9 +13,8 @@ Conservative on purpose. A domain counts as dead only when ALL of these hold:
   * that repeats in two consecutive full scans at least 7 calendar days apart (UTC).
 An early rerun skips DNS and writes nothing. Failed scans and read-only
 samples do not change the date of the last successful full scan.
-Any other outcome - resolves, NODATA (exists but no address record),
-SERVFAIL, timeout - resets the streak. NODATA/SERVFAIL domains are kept:
-they are probably dead too, but "probably" is not enough to drop a rule.
+On a successful full scan, NOERROR (including NODATA) and inconclusive
+answers both break the streak. Only NOERROR is evidence of revival.
 
 State lives in dead-domains.json:
     {"updated": "2026-01-04", "domains": {"example.com": 2, ...},
@@ -39,7 +38,6 @@ import argparse
 import datetime
 import json
 import os
-import re
 import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -55,13 +53,11 @@ RESOLVERS = [
     ("alidns", "https://dns.alidns.com/resolve?name={}&type=A"),
 ]
 
-RE_BLOCK = re.compile(r"^\|\|([a-z0-9.\-]+)\^$")
 CONFIRM_STREAK = 2
 SCAN_INTERVAL = datetime.timedelta(days=7)
 MAX_NXDOMAIN_RATIO = 0.40
 MAX_ERROR_RATIO = 0.20
-# A revived domain (previously streak >= 2, now resolves) is remembered with
-# streak 0 for this many days, then dropped from the state file.
+# This retention applies to dates in `revived`, not zeroes in `domains`.
 REVIVED_KEEP_DAYS = 30
 
 
@@ -160,9 +156,9 @@ def main():
     domains = set()
     with open(args.list, encoding="utf-8", errors="replace") as f:
         for raw in f:
-            m = RE_BLOCK.match(raw.strip())
+            m = list_io.PLAIN_BLOCK.match(raw.strip())
             if m:
-                domains.add(m.group(1).lower())
+                domains.add(m[1])
     if not domains:
         sys.exit("no ||domain^ rules found - refusing to scan an empty list")
 

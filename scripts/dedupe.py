@@ -2,12 +2,9 @@
 """
 Deduplicate the anti-AD list against AdGuard's official filters.
 
-anti-AD (https://anti-ad.net/adguard.txt) is essentially a domain blocklist:
-every blocking rule is an unmodified `||domain^` (no modifiers, no cosmetic
-rules). We therefore only have to decide, for each blocked domain, whether an
-enabled AdGuard official filter already blocks that domain *unconditionally*
-(no `$`-modifier restriction) and is not overridden by an
-`@@`-exception in those same filters. If so, the anti-AD rule is redundant.
+Only unmodified `||domain^` rules from anti-AD are candidates for removal.
+A rule is redundant if the enabled AdGuard filters block that domain
+unconditionally and no active exception targets it or an ancestor.
 
 Conservative on purpose:
   * resolve `$badfilter` against full rules within each engine (web or DNS)
@@ -17,8 +14,8 @@ Conservative on purpose:
   * a parent-domain cover (`||example.com^` covers `sub.example.com`) is only
     applied when no `@@||` exception, even with a path or modifiers, targets
     the domain or any of its parents,
-  * every non-`||domain^` line of anti-AD (its `@@` allow rules etc.) is kept
-    verbatim, so dedup can never lose behavior anti-AD explicitly adds.
+  * other anti-AD rules (including `@@` exceptions and wildcards) are kept
+    verbatim. The output gets a new header.
 
 Usage:
     python scripts/dedupe.py [--lists-dir lists] [--output antiad-deduped.txt]
@@ -67,10 +64,8 @@ ADGUARD_FILTERS = [
     (224, "AdGuard Chinese"),
 ]
 
-# Whole-domain rule shapes we consider as *full* coverage.
-# e.g. `||example.com^` / `||example.com` block the domain and all subdomains.
-RE_BLOCK = re.compile(r"^\|\|([a-z0-9.\-]+)\^$")
-# Only a sole $badfilter can cancel an unmodified block. Preserve the optional ^.
+# Official filters also have bare `||domain` blocks. Keep the optional ^ in
+# the rule key: only a sole $badfilter on the same rule can cancel coverage.
 RE_OFFICIAL_BLOCK = re.compile(r"^(\|\|([a-z0-9.\-]+)\^?)(\$badfilter)?$")
 RE_ALLOW_HOST = re.compile(r"^@@\|\|([a-z0-9.\-]+)")
 
@@ -249,9 +244,9 @@ def main():
                 if m:
                     src_updated = m.group(1)
             continue  # other header/comments replaced by our own header
-        m = RE_BLOCK.match(line)
+        m = list_io.PLAIN_BLOCK.match(line)
         if m:
-            block_rules.append((m.group(1).lower(), raw.rstrip("\n")))
+            block_rules.append((m[1], raw.rstrip("\n")))
         else:
             preserved.append(raw.rstrip("\n"))
 

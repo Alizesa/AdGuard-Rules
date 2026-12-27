@@ -67,7 +67,6 @@ else:
     import list_io
     from classify import MERGE_EXCLUSIONS, classify, registrable
 
-RE_BLOCK = re.compile(r"^\|\|([a-z0-9.\-]+)\^$")
 # Unversioned bootstraps kept the earliest appearance, even across gaps.
 HISTORY_VERSION = 2
 
@@ -91,7 +90,7 @@ WARM_TOKEN_RE = re.compile(
 
 
 def load_public_domains(paths):
-    """Load ||domain^ rules from extra blocklists (used as a warm signal)."""
+    """Read public blocklist hosts as a warm signal, not proof of coverage."""
     domains = set()
     for path in paths:
         if not os.path.isfile(path):
@@ -105,7 +104,7 @@ def load_public_domains(paths):
                     continue
                 m = re.match(r"^\|\|([a-z0-9.\-]+)\^?(\$.*)?$", line)
                 if m:
-                    domains.add(m.group(1).lower())
+                    domains.add(m[1])
                     count += 1
         if not count:
             sys.exit(f"ERROR: public list {path} has no usable domains - check the download")
@@ -176,7 +175,7 @@ def bootstrap_state(list_path, state_path=None):
         lines = git("show", f"{sha}:./{path.name}").splitlines()
         source = f"{sha[:12]}:{path.name}"
         list_io.validate_rule_count(source, lines)
-        domains = {m[1] for raw in lines if (m := RE_BLOCK.match(raw.strip()))}
+        domains = {m[1] for raw in lines if (m := list_io.PLAIN_BLOCK.match(raw.strip()))}
         if not domains:
             sys.exit(f"{source}: no ||domain^ rules found - refusing to rebuild first-seen dates")
         if domains != first_seen.keys():
@@ -291,9 +290,9 @@ def main():
             if m and src_updated is None:
                 src_updated = m.group(1)
             continue
-        m = RE_BLOCK.match(line)
+        m = list_io.PLAIN_BLOCK.match(line)
         if m:
-            domains.append(m.group(1).lower())
+            domains.append(m[1])
         else:
             preserved.append(line)
     domains = sorted(set(domains))

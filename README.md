@@ -30,8 +30,8 @@ https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/antiad-deduped.txt
 
 ## 这是什么
 
-`anti-AD`（[anti-ad.net](https://anti-ad.net/)）本质上是一个域名黑名单（全部是 `||域名^`
-无修饰符规则）。如果你同时启用了 AdGuard 官方过滤器（基础、防跟踪、移动广告、中文等），
+`anti-AD`（[anti-ad.net](https://anti-ad.net/)）主要由不带修饰符的 `||域名^` 拦截规则组成，
+也包含例外和通配符规则。如果你同时启用了 AdGuard 官方过滤器（基础、防跟踪、移动广告、中文等），
 其中约 **74%** 的域名其实已经被 AdGuard 官方过滤器覆盖了（含 AdGuard DNS 过滤器），
 属于冗余规则。
 
