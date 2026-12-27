@@ -4,7 +4,7 @@
 ! TimeUpdated: 2026-12-25T23:05:56+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 27004
+! Total lines: 26984
 
 ! Source: https://anti-ad.net/adguard.txt
 ! Deduplicated against AdGuard official filters - keep these enabled in the AdGuard app:
@@ -1996,7 +1996,6 @@
 ||branchlink.adobespark.com^
 ||adobetag.com^
 ||adobetarget.com^
-||adocean.pl^
 ||api.ssp.adoceans.com^
 ||epargnez.adp.ca^
 ||save.adp.ca^
@@ -8190,8 +8189,6 @@
 ||link.dishcult.com^
 ||smetrics.disneylachaine.ca^
 ||sc.disneylandparis.com^
-||analytics.disneyplus.com^
-||sanalytics.disneyplus.com^
 ||marketing.dispatchtoday.com^
 ||dispatchunique.com^
 ||polls.services.disqus.com^
@@ -10612,9 +10609,7 @@
 ||gistgithub.live^
 ||tracker.gitee.com^
 ||collector.github.com^
-||devgottia.github.io^
 ||googleads.github.io^
-||mihoutao1868.github.io^
 ||baidut.github.io^
 ||copilot-telemetry.githubusercontent.com^
 ||eg.gitpapa.com^
@@ -14635,14 +14630,7 @@
 ||branchtrk.lendingtree.com^
 ||link.lendingtree.com^
 ||m.lengyamei.cn^
-||app.update.lenovo.com^
-||click.lenovo.com^
-||forms-emea.lenovo.com^
-||forms.lenovo.com^
-||images.business.lenovo.com^
 ||images.reldirect.lenovo.com^
-||images.smbdirect.lenovo.com^
-||s.lenovo.com^
 ||tracking.lenovo.com^
 ||tracking3.lenovo.com^
 ||track.lenovo.com.cn^
@@ -17272,7 +17260,6 @@
 ||notify.solutions^
 ||notifyon.com^
 ||notiksio.com^
-||analytics.pgncs.notion.so^
 ||exp.notion.so^
 ||tracking.notizie.it^
 ||notmining.org^
@@ -17591,10 +17578,7 @@
 ||onesignal.com^
 ||onesoft.im^
 ||app.onet.pl^
-||csr.onet.pl^
-||events.onet.pl^
 ||kropka.onet.pl^
-||stats.media.onet.pl^
 ||onetad.com^
 ||onetag-sys.com^
 ||natdetection.onethingpcs.com^
@@ -18515,7 +18499,6 @@
 ||lol.pnhfc.com^
 ||pnstat.com^
 ||pntrac.com^
-||pntrs.com^
 ||po18.in^
 ||click.pockee.com^
 ||get.pockit.com^
@@ -19730,9 +19713,6 @@
 ||l.redcross.or.ke^
 ||b.dl.redcrossblood.org^
 ||redd7liod.com^
-||alb.reddit.com^
-||events.reddit.com^
-||w3-reporting.reddit.com^
 ||6677648.reddoorz.com^
 ||9984342.reddoorz.in^
 ||redeamazoniaazul.org^
