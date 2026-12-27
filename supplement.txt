@@ -1,8 +1,8 @@
-! Title: core+new gap supplement (legacy hits)
-! Description: Subset of longtail-legacy proven to hit on the author's device, maintained by Muse from AdGuard activity logs. Subscribe alongside refined core + longtail-new instead of the full legacy list. Does NOT contain the author's manual rules. Source log: 2026-12-25.
+! Title: anti-AD emergency supplement (frozen)
+! Description: For confirmed gaps only. No routine updates. Not a substitute for longtail-warm. Source log: 2026-12-25.
 ! Version: 20261225
 ! TimeUpdated: 2026-12-25T00:00:00+00:00
-! Expires: 1 day (update frequency)
+! Expires: 1 day (client check interval)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
 ! Total lines: 4
 
