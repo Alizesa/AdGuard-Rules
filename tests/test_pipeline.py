@@ -35,15 +35,23 @@ class SubscriptionTests(unittest.TestCase):
             f"!Total lines: {len(rules)}\n" + "\n".join(rules) + "\n",
             encoding="utf-8")
 
+    def assert_subscription(self, path, rules):
+        """Check the inherited write_source headers and the entire payload, including duplicates."""
+        lines = path.read_text(encoding="utf-8").splitlines()
+        self.assertIn("! Version: 1", lines)
+        self.assertIn("! TimeUpdated: 2026-01-01T00:00:00+00:00", lines)
+        self.assertIn(f"! Total lines: {len(rules)}", lines)
+        self.assertCountEqual([s for s in lines if s and not s.startswith("!")], rules)
+
     def build(self, *options):
         run_cli(dedupe, "--lists-dir", self.root, "--output", self.output,
                 "--dead-file", self.dead, *options)
 
-    def refine(self):
+    def refine(self, *options):
         run_cli(build_refined, "--list", self.output,
                 "--state", self.root / "first-seen.json",
                 "--outdir", self.root / "refined",
-                "--public-list", self.root / "adguard_2.txt")
+                "--public-list", self.root / "adguard_2.txt", *options)
 
     def scan(self, *options):
         run_cli(prune_dead, "--list", self.output, "--state", self.dead, *options)
@@ -77,6 +85,20 @@ class SubscriptionTests(unittest.TestCase):
             self.assertEqual(state["revived"][target], clock.return_value.isoformat())
             self.build()
             self.assertIn(rule, self.output.read_text(encoding="utf-8"))
+
+    def test_revival_history_expires_and_is_cleared_on_new_nxdomain(self):
+        self.output.write_text("||old.example^\n||live.example^\n||again.example^\n", encoding="utf-8")
+        self.dead.write_text(json.dumps({
+            "updated": "2026-01-25", "domains": {"again.example": 0},
+            "revived": {"old.example": "2026-01-01", "live.example": "2026-01-03",
+                        "again.example": "2026-01-25"},
+        }), encoding="utf-8")
+        with patch.object(prune_dead, "utc_today", return_value=date(2026, 2, 1)), \
+                patch.object(prune_dead, "doh_status") as resolve:
+            resolve.side_effect = lambda url, d: 3 if d == "again.example" else 0
+            state = self.scan()
+        self.assertEqual(state["revived"], {"live.example": "2026-01-03"})
+        self.assertEqual(state["domains"], {"again.example": 1})
 
     def test_retries_do_not_double_count_or_postpone_next_week(self):
         self.output.write_text("||gone.example^\n||a.example^\n||b.example^\n", encoding="utf-8")
@@ -336,6 +358,27 @@ class SubscriptionTests(unittest.TestCase):
             self.build()
         self.assertFalse(self.output.exists())
 
+    def test_parent_coverage_respects_label_boundaries_and_no_parent(self):
+        child = "||deep.sub.covered.example^"
+        other = "||notcovered.example^"
+        self.write_source(["||covered.example^", child, other])
+        self.build()
+        self.assert_subscription(self.output, [other])
+        self.build("--no-parent")
+        self.assert_subscription(self.output, [child, other])
+
+    def test_ancestor_exceptions_and_conditional_blocks_prevent_removal(self):
+        (self.root / "adguard_2.txt").write_text(
+            "||exact.safe.covered.example^\n||narrow.example^$third-party\n"
+            "||local.example^$domain=site.example\n", encoding="utf-8")
+        (self.root / "adguard_3.txt").write_text(
+            "||covered.example^\n@@||safe.covered.example/path$document\n", encoding="utf-8")
+        kept = ["||exact.safe.covered.example^", "||sub.safe.covered.example^",
+                "||narrow.example^", "||sub.local.example^"]
+        self.write_source(kept + ["||other.covered.example^"])
+        self.build()
+        self.assert_subscription(self.output, kept)
+
     def test_cross_filter_badfilter_is_order_independent(self):
         self.write_source(["||sub.ads.example^", "||other.example^", "||live.example^"])
         block = "||ads.example^\n||other.example^\n@@||other.example^$document\n"
@@ -361,6 +404,65 @@ class SubscriptionTests(unittest.TestCase):
         self.assertIn("||live.example^", actual)
         self.assertNotIn("||web.example^", actual)
         self.assertNotIn("||dns.example^", actual)
+
+    def test_default_split_is_an_exact_repeatable_partition_with_source_headers(self):
+        # Seed legacy dates on the cutoff, then introduce both known and unknown hosts.
+        warm, cold = "||pixel.old.example^", "||plain.example^"
+        self.write_source([warm, cold])
+        self.build()
+        with patch.object(build_refined, "utc_today", return_value=date(2026, 1, 1)):
+            self.refine()
+
+        expected = {
+            "core.txt": ["@@||allow.example^", "||wild*.example^", "||other.example^$image",
+                         "||ads.site.example^", *[f"||s{i}.tanx.com^" for i in range(5)]],
+            "longtail-new.txt": ["||pixel.fresh.example^"],  # new outranks warm
+            "longtail-warm.txt": [warm],
+            "longtail-cold.txt": [cold],
+        }
+        all_rules = [rule for rules in expected.values() for rule in rules]
+        self.write_source(all_rules)
+        self.build()
+        self.assert_subscription(self.output, all_rules)
+        original = self.output.read_bytes()
+        with patch.object(build_refined, "utc_today", return_value=date(2026, 1, 2)):
+            self.refine()
+        out = self.root / "refined"
+        self.assertEqual({p.name for p in out.iterdir()}, set(expected))
+        for name, rules in expected.items():
+            with self.subTest(name=name):
+                self.assert_subscription(out / name, rules)
+
+        before = {p: p.read_bytes() for p in [*out.iterdir(), self.root / "first-seen.json"]}
+        with patch.object(build_refined, "utc_today", return_value=date(2026, 2, 2)):
+            self.refine()
+        self.assertEqual(self.output.read_bytes(), original)
+        self.assertEqual({p: p.read_bytes() for p in before}, before)
+
+    def test_public_lists_warm_exact_and_child_hosts_only(self):
+        public = self.root / "public.txt"
+        public.write_text("||listed.example^\n@@||except.example^\n", encoding="utf-8-sig")
+        warm = ["||listed.example^", "||child.listed.example^"]
+        cold = ["||unlisted.example^", "||except.example^"]
+        self.write_source(warm + cold)
+        self.build()
+        self.refine("--public-list", self.root / "missing.txt", "--public-list", public)
+        for tier, rules in (("warm", warm), ("cold", cold)):
+            path = self.root / "refined" / f"longtail-{tier}.txt"
+            self.assert_subscription(path, rules)
+
+    def test_compact_mode_changes_only_refined_rules_not_first_seen_or_source(self):
+        rules = ["||a.tanx.com^", "||b.tanx.com^", "@@||safe.tanx.com^"]
+        self.write_source(rules)
+        self.build()
+        self.refine()
+        first_seen = self.root / "first-seen.json"
+        before = first_seen.read_bytes()
+        self.refine("--merge-threshold", 2)
+        self.assert_subscription(self.root / "refined" / "core.txt",
+                                 ["||tanx.com^", "@@||safe.tanx.com^"])
+        self.assert_subscription(self.output, rules)
+        self.assertEqual(first_seen.read_bytes(), before)
 
     def test_truncated_deduped_list_cannot_erase_first_seen_or_refined_files(self):
         self.write_source(["||one.example^", "||two.example^"])

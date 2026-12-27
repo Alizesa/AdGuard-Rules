@@ -246,7 +246,12 @@ python scripts/dedupe.py
 python scripts/build_refined.py --bootstrap-if-needed
 ```
 
-离线回归测试：在仓库根目录执行 `python -m unittest discover -v`，不访问 DNS，也不改写仓库中的订阅或状态。
+离线回归测试：在仓库根目录执行 `python -m unittest discover -v`（需要 Python 和 Git）。
+测试使用临时目录和模拟 DNS 响应，不需要下载过滤器，也不改写仓库中的订阅或状态。
+
+涉及 `scripts/`、`tests/` 或 `.github/workflows/` 的拉取请求和推送到 `main` 的变更，
+会触发只读工作流 `tests.yml`，运行上述测试并检查已跟踪文件是否保持不变，不执行发布。
+每日去重和每周扫描也会在下载或查询 DNS 前运行同一套测试。
 
 `build_refined.py` 默认读取 `antiad-deduped.txt`，生成 `refined/*.txt`，并维护
 `first-seen.json`。细化文件头沿用主订阅的 `Version` / `TimeUpdated`。
