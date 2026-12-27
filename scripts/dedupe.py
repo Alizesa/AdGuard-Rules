@@ -22,6 +22,7 @@ Conservative on purpose:
 Usage:
     python scripts/dedupe.py [--lists-dir lists] [--output antiad-deduped.txt]
                              [--no-parent] [--dead-file dead-domains.json]
+                             [--allow-large-drop]
 
 Expected files inside --lists-dir:
     anti-ad.txt            <- https://anti-ad.net/adguard.txt
@@ -41,6 +42,13 @@ import json
 import os
 import re
 import sys
+
+if __package__:
+    from . import list_io
+else:
+    import list_io
+
+MAX_DROP_PERCENT = 20
 
 # AdGuard official filters this list is deduplicated against.
 # Keep exactly these enabled in the AdGuard app, or the generated list may
@@ -67,8 +75,23 @@ RE_ALLOW_BARE = re.compile(r"^@@\|\|([a-z0-9.\-]+)$")
 
 
 def read_lines(path):
-    with open(path, encoding="utf-8", errors="replace") as f:
+    with open(path, encoding="utf-8-sig") as f:
         return f.readlines()
+
+
+def check_output_size(path, total, allow_large_drop):
+    """Compare actual rule counts, not header values or physical line counts."""
+    if not os.path.isfile(path):
+        return
+    with open(path, encoding="utf-8-sig") as f:
+        previous = list_io.count_rules(f)
+    if total * 100 < previous * (100 - MAX_DROP_PERCENT):
+        message = (f"{path}: {previous} -> {total} rules, a drop of "
+                   f"{1 - total / previous:.1%} (limit: {MAX_DROP_PERCENT}%)")
+        if not allow_large_drop:
+            sys.exit(f"ABORT: {message}. Check the inputs and pruning state before "
+                     "retrying with --allow-large-drop.")
+        print(f"WARNING: explicitly approved large drop: {message}")
 
 
 def load_adguard_filter(path):
@@ -136,6 +159,9 @@ def main():
     parser.add_argument("--output", default="antiad-deduped.txt", help="output list path")
     parser.add_argument("--no-parent", action="store_true",
                         help="do not treat a parent-domain rule as covering subdomains")
+    parser.add_argument("--allow-large-drop", action="store_true",
+                        help=f"approve a verified drop of more than {MAX_DROP_PERCENT}%% "
+                             "in output rules; input checks are still mandatory")
     parser.add_argument("--dead-file", default="dead-domains.json",
                         help="dead-domain streak state from prune_dead.py; "
                              "domains with streak >= 2 are excluded "
@@ -158,8 +184,8 @@ def main():
         all_exceptions |= exceptions
         print(f"  [{fid:>3}] {fname:<34} blocks={len(blocks):>7} exceptions={len(exceptions):>5}")
         if not blocks:
-            print(f"  WARNING: filter {fid} ({fname}) parsed to 0 block rules - "
-                  "download may have failed or returned an error page")
+            sys.exit(f"ERROR: filter {fid} ({fname}) parsed to 0 block rules - "
+                     "check the download before publishing")
 
     use_parent = not args.no_parent
     print(f"coverage: {len(all_blocks)} domains, {len(all_exceptions)} whole-domain exceptions, "
@@ -170,7 +196,7 @@ def main():
     block_rules = []  # (domain, original_line) candidates for removal
     src_version = None
     src_updated = None
-    for raw in read_lines(antiad_path):
+    for raw in list_io.read_counted_lines(antiad_path):
         line = raw.strip()
         if not line:
             continue
@@ -233,11 +259,16 @@ def main():
         else:
             kept.append(original)
 
+    # Check the final result (including pruning) before opening the output.
+    if not kept:
+        sys.exit("ERROR: no blocking rules left after deduplication and pruning")
+    total = len(preserved) + len(kept)
+    check_output_size(args.output, total, args.allow_large_drop)
+
     # --- write output ----------------------------------------------------------
     now = datetime.datetime.now(datetime.timezone.utc)
     version = src_version or f"{now:%Y%m%d%H%M%S}"
     updated = src_updated or f"{now:%Y-%m-%dT%H:%M:%S+00:00}"
-    total = len(preserved) + len(kept)
     lines = [
         "! Title: anti-AD (deduplicated for AdGuard)",
         "! Description: anti-AD with rules already covered by AdGuard official filters removed.",
@@ -258,7 +289,7 @@ def main():
         "",
         *kept,
     ]
-    with open(args.output, "w", encoding="utf-8", newline="\n") as f:
+    with list_io.atomic_output(args.output) as f:
         f.write("\n".join(lines) + "\n")
 
     print(f"\nkept {len(kept)} blocking + {len(preserved)} other lines = {total} total")

@@ -8,7 +8,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts import dedupe, prune_dead
+from scripts import build_refined, dedupe, list_io, prune_dead
 
 
 def run_cli(module, *args):
@@ -38,6 +38,12 @@ class SubscriptionTests(unittest.TestCase):
     def build(self, *options):
         run_cli(dedupe, "--lists-dir", self.root, "--output", self.output,
                 "--dead-file", self.dead, *options)
+
+    def refine(self):
+        run_cli(build_refined, "--list", self.output,
+                "--state", self.root / "first-seen.json",
+                "--outdir", self.root / "refined",
+                "--public-list", self.root / "adguard_2.txt")
 
     def scan(self, *options):
         run_cli(prune_dead, "--list", self.output, "--state", self.dead, *options)
@@ -90,3 +96,89 @@ class SubscriptionTests(unittest.TestCase):
                 self.scan()
             resolve.assert_not_called()
         self.assertEqual(self.dead.read_bytes(), before)
+
+    def test_bad_source_count_cannot_replace_last_good_output(self):
+        self.write_source(["||good.example^"])
+        self.build()
+        before = self.output.read_bytes()
+        for header in ("!Total lines: 99103", "", "!Total lines: invalid",
+                       "!Total lines: 1\n!Total lines: 1"):
+            with self.subTest(header=header):
+                self.source.write_text(header + "\n||partial.example^\n", encoding="utf-8")
+                with self.assertRaisesRegex(SystemExit, "Total lines"):
+                    self.build()
+                self.assertEqual(self.output.read_bytes(), before)
+
+    def test_count_includes_exceptions_wildcards_and_duplicates_before_dedupe(self):
+        self.source.write_text(
+            "\ufeff!Total lines: 5\n! comment\n\n@@||ok.example^\n||ad*.example^\n"
+            "||a.example^\n||a.example^\n||covered.example^\n", encoding="utf-8")
+        self.build()
+        self.assertIn("! Total lines: 3\n", self.output.read_text(encoding="utf-8"))
+        self.refine()
+        first = json.loads((self.root / "first-seen.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(first["domains"]), {"a.example"})
+
+    def test_drop_limit_applies_after_pruning_and_requires_explicit_confirmation(self):
+        self.write_source([f"||d{i}.example^" for i in range(5)])
+        self.build()
+        self.dead.write_text('{"domains": {"d0.example": 2}}', encoding="utf-8")
+        self.build()  # A drop of exactly 20% is allowed.
+        before = self.output.read_bytes()
+        self.assertIn(b"! Total lines: 4\n", before)
+        self.dead.write_text('{"domains": {"d0.example": 2, "d1.example": 2}}',
+                             encoding="utf-8")
+        with self.assertRaisesRegex(SystemExit, "--allow-large-drop"):
+            self.build()  # 4 -> 3 is a 25% drop.
+        self.assertEqual(self.output.read_bytes(), before)
+        self.build("--allow-large-drop")
+        self.assertIn(b"! Total lines: 3\n", self.output.read_bytes())
+
+    def test_confirmation_cannot_bypass_source_or_empty_result_checks(self):
+        self.source.write_text("!Total lines: 99103\n||one.example^\n", encoding="utf-8")
+        with self.assertRaisesRegex(SystemExit, "Total lines"):
+            self.build("--allow-large-drop")
+        self.write_source(["||covered.example^", "@@||allowed.example^"])
+        with self.assertRaisesRegex(SystemExit, "no blocking rules"):
+            self.build("--allow-large-drop")
+        self.assertFalse(self.output.exists())
+
+    def test_invalid_official_filter_stops_generation(self):
+        self.write_source(["||one.example^"])
+        (self.root / "adguard_15.txt").write_text("<html>Unavailable</html>", encoding="utf-8")
+        with self.assertRaisesRegex(SystemExit, "filter 15"):
+            self.build()
+        self.assertFalse(self.output.exists())
+
+    def test_truncated_deduped_list_cannot_erase_first_seen_or_refined_files(self):
+        self.write_source(["||one.example^", "||two.example^"])
+        self.build()
+        self.refine()
+        paths = [self.root / "first-seen.json", *(self.root / "refined").glob("*.txt")]
+        self.assertEqual(len(paths), 5)
+        before = {p: p.read_bytes() for p in paths}
+        self.output.write_text("! Total lines: 2\n||one.example^\n", encoding="utf-8")
+        with self.assertRaisesRegex(SystemExit, "Total lines"):
+            self.refine()
+        self.assertEqual({p: p.read_bytes() for p in paths}, before)
+
+    def test_invalid_public_download_does_not_change_first_seen(self):
+        self.write_source(["||old.example^"])
+        self.build()
+        self.refine()
+        state = self.root / "first-seen.json"
+        before = state.read_bytes()
+        self.write_source(["||new.example^"])
+        self.build()
+        (self.root / "adguard_2.txt").write_text("<html>Unavailable</html>", encoding="utf-8")
+        with self.assertRaisesRegex(SystemExit, "public list"):
+            self.refine()
+        self.assertEqual(state.read_bytes(), before)
+
+    def test_interrupted_write_leaves_previous_file_intact(self):
+        self.output.write_bytes(b"previous\n")
+        with self.assertRaises(OSError):
+            with list_io.atomic_output(self.output) as f:
+                f.write("partial")
+                raise OSError("simulated write failure")
+        self.assertEqual(self.output.read_bytes(), b"previous\n")

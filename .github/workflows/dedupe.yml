@@ -4,7 +4,12 @@ on:
   schedule:
     # daily 03:23 UTC = 11:23 Beijing. anti-AD regenerates every day.
     - cron: '23 3 * * *'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      allow_large_drop:
+        description: 'I verified the inputs and approve a rule count drop of more than 20%'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -26,6 +31,9 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Run offline regression tests
+        run: python -m unittest discover -v
+
       - name: Download filter lists
         run: |
           mkdir -p lists
@@ -45,13 +53,21 @@ jobs:
           wc -l lists/*.txt
 
       - name: Run deduplication
+        env:
+          ALLOW_LARGE_DROP: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_large_drop }}
         run: |
-          python scripts/dedupe.py
+          set -e
+          args=()
+          if [ "$ALLOW_LARGE_DROP" = "true" ]; then
+            args+=(--allow-large-drop)
+          fi
+          python scripts/dedupe.py "${args[@]}"
           echo "--- result ---"
           wc -l antiad-deduped.txt
 
       - name: Build refined subscriptions
         run: |
+          set -e
           if [ ! -f first-seen.json ]; then
             python scripts/build_refined.py --bootstrap
           fi

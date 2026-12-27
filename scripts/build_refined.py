@@ -59,8 +59,12 @@ import subprocess
 import sys
 from collections import defaultdict
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from classify import MERGE_EXCLUSIONS, classify, registrable
+if __package__:
+    from . import list_io
+    from .classify import MERGE_EXCLUSIONS, classify, registrable
+else:
+    import list_io
+    from classify import MERGE_EXCLUSIONS, classify, registrable
 
 RE_BLOCK = re.compile(r"^\|\|([a-z0-9.\-]+)\^$")
 
@@ -91,7 +95,7 @@ def load_public_domains(paths):
             print(f"WARNING: public list {path} missing - skipped")
             continue
         count = 0
-        with open(path, encoding="utf-8", errors="replace") as f:
+        with open(path, encoding="utf-8-sig") as f:
             for raw in f:
                 line = raw.strip()
                 if not line or line.startswith(("!", "#", "[", "@@")):
@@ -100,6 +104,8 @@ def load_public_domains(paths):
                 if m:
                     domains.add(m.group(1).lower())
                     count += 1
+        if not count:
+            sys.exit(f"ERROR: public list {path} has no usable domains - check the download")
         print(f"public list {path}: {count} domains")
     return domains
 
@@ -169,7 +175,7 @@ def write_state(state_path, domains, updated=None, bootstrap=None):
         except ValueError:
             pass
     updated = updated or datetime.date.today().isoformat()
-    with open(state_path, "w", encoding="utf-8", newline="\n") as f:
+    with list_io.atomic_output(state_path) as f:
         f.write('{\n "updated": "%s",\n' % updated)
         if bootstrap:
             f.write(' "bootstrap": "%s",\n' % bootstrap)
@@ -238,23 +244,23 @@ def main():
     # --- parse the deduplicated list ---------------------------------------
     domains, preserved = [], []
     src_version, src_updated = None, None
-    with open(args.list, encoding="utf-8", errors="replace") as f:
-        for raw in f:
-            line = raw.strip()
-            if not line or line.startswith("!"):
-                if line.startswith("!"):
-                    m = re.match(r"^! Version:\s*(\S+)", line)
-                    if m and src_version is None:
-                        src_version = m.group(1)
-                    m = re.match(r"^! TimeUpdated:\s*(\S+)", line)
-                    if m and src_updated is None:
-                        src_updated = m.group(1)
-                continue
-            m = RE_BLOCK.match(line)
-            if m:
-                domains.append(m.group(1).lower())
-            else:
-                preserved.append(line)
+    for raw in list_io.read_counted_lines(args.list):
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("!"):
+            m = re.match(r"^! Version:\s*(\S+)", line)
+            if m and src_version is None:
+                src_version = m.group(1)
+            m = re.match(r"^! TimeUpdated:\s*(\S+)", line)
+            if m and src_updated is None:
+                src_updated = m.group(1)
+            continue
+        m = RE_BLOCK.match(line)
+        if m:
+            domains.append(m.group(1).lower())
+        else:
+            preserved.append(line)
     domains = sorted(set(domains))
     if not domains:
         sys.exit("no ||domain^ rules found - refusing to build refined lists")
@@ -281,9 +287,6 @@ def main():
         # fallback for state files written before "bootstrap" was recorded
         bootstrap = min(new_state.values()) if new_state else today.isoformat()
     added = sum(1 for d in domains if d not in state)
-    changed = write_state(args.state, new_state, bootstrap=bootstrap)
-    print(f"first-seen: {added} new domains today, state holds {len(new_state)}"
-          + ("" if changed else " (unchanged, state not rewritten)"))
     print(f"bootstrap date: {bootstrap} (unknown-owner domains first seen "
           f"after it go to longtail-new)")
 
@@ -337,11 +340,16 @@ def main():
         lines += ["", *extra, *([""] if extra else []),
                   *[f"||{d}^" for d in merged]]
         path = os.path.join(args.outdir, f"{name}.txt")
-        with open(path, "w", encoding="utf-8", newline="\n") as f:
+        with list_io.atomic_output(path) as f:
             f.write("\n".join(lines) + "\n")
         print(f"{name}: {len(members)} rules -> {len(merged)} after merging "
               f"({roots} roots, saved {saved})"
               + (f" + {len(extra)} preserved lines" if extra else ""))
+
+    # Don't discard history until all inputs and the partition have passed checks.
+    changed = write_state(args.state, new_state, bootstrap=bootstrap)
+    print(f"first-seen: {added} new domains today, state holds {len(new_state)}"
+          + ("" if changed else " (unchanged, state not rewritten)"))
 
 
 if __name__ == "__main__":

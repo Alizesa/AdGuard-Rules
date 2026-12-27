@@ -73,6 +73,19 @@ https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/antiad-deduped.txt
   仅在 **没有** 全域名 `@@` 例外指向该域名或其父域名时生效；
 - anti-AD 自身的 `@@` 放行规则与含通配符的规则**原样保留**，去重不会丢失 anti-AD 明确添加的行为。
 
+### 更新保护
+
+- 去重和分层前分别核对输入文件的 `!Total lines` / `! Total lines` 与实际规则数。
+  空行和 `!` 注释不计，例外、通配符和重复规则在去重前逐条计数。
+  声明缺失、重复、格式错误或条数不符均会停止构建。
+- 官方基准过滤器解析不到可用拦截域名、已下载的分层参考列表解析为空，
+  或去重裁剪后不剩普通拦截规则时，停止发布。分层成功后才更新首见状态。
+- 主订阅的最终规则数比已有输出**减少超过 20%** 时，不替换原文件，不提交也不部署。
+  先检查下载内容和 `dead-domains.json`。确认是预期变化（例如首次批量裁剪）后，
+  可在 GitHub Actions 手动运行 `Deduplicate anti-AD` 并勾选 `allow_large_drop`，
+  或本地运行 `python scripts/dedupe.py --allow-large-drop`。该选项仅放行本次降幅，
+  不跳过完整性检查；定时任务不会自动放行。
+
 ## 死域名裁剪（保守版）
 
 anti-AD 是多年积累的列表，其中一部分域名早已失效（NXDOMAIN，域名不存在），
@@ -214,6 +227,7 @@ https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/supplement.txt
 
 ```bash
 # 需要 Python 3.8+
+set -e  # 任一步失败即停止，避免继续处理旧文件或不完整的下载
 mkdir -p lists
 curl -fsSL -o lists/anti-ad.txt https://anti-ad.net/adguard.txt
 for id in 2 3 11 19 20 21 224; do
@@ -229,6 +243,8 @@ python scripts/dedupe.py
 python scripts/build_refined.py --bootstrap
 python scripts/build_refined.py
 ```
+
+离线回归测试：在仓库根目录执行 `python -m unittest discover -v`，不访问 DNS，也不改写仓库中的订阅或状态。
 
 `build_refined.py` 默认读取 `antiad-deduped.txt`，生成 `refined/*.txt`，并维护
 `first-seen.json`（只有域集合变化时才重写，避免无意义的每日提交）。细化文件头
