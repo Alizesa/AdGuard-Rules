@@ -85,11 +85,14 @@ https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/antiad-deduped.txt
   声明缺失、重复、格式错误或条数不符均会停止构建。
 - 官方基准过滤器解析不到可用拦截域名、已下载的分层参考列表解析为空，
   或去重裁剪后不剩普通拦截规则时，停止发布。分层成功后才更新首见状态。
-- 主订阅的最终规则数比已有输出**减少超过 20%** 时，不替换原文件，不提交也不部署。
-  先检查下载内容和 `dead-domains.json`。确认是预期变化（例如首次批量裁剪）后，
-  可在 GitHub Actions 手动运行 `Deduplicate anti-AD` 并勾选 `allow_large_drop`，
-  或本地运行 `python scripts/dedupe.py --allow-large-drop`。该选项仅放行本次降幅，
-  不跳过完整性检查；定时任务不会自动放行。
+- 比较本次与上次**去重后、死域名裁剪前**的规则数。若减少超过 **20%**，
+  则不替换原文件、不提交也不部署。上次的裁剪前规则数 = 主订阅实际规则数 + 文件头
+  `! Dead domains pruned` 记录的裁剪数。没有该字段时，裁剪数按 0 计。
+- **首次及后续死域名裁剪均无需人工确认**。只要上述检查通过，即使裁剪后规则数比上次
+  发布减少超过 20%，也不会因此停止发布。重复规则和已被官方过滤器覆盖的规则不计入裁剪数。
+- 只有裁剪前的降幅超限且已核实上游变化符合预期时，才需手动运行 `Deduplicate anti-AD`
+  并勾选 `allow_large_drop`，或在本地运行 `python scripts/dedupe.py --allow-large-drop`。
+  该选项仅放行本次降幅，不跳过输入完整性和裁剪后非空检查。
 
 ## 死域名裁剪（保守版）
 

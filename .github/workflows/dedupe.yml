@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       allow_large_drop:
-        description: 'I verified the inputs and approve a rule count drop of more than 20%'
+        description: 'I verified the inputs and approve a drop of more than 20% before dead-domain pruning'
         type: boolean
         default: false
 

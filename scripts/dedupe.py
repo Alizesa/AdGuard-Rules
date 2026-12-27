@@ -47,6 +47,7 @@ else:
     import list_io
 
 MAX_DROP_PERCENT = 20
+PRUNED_HEADER = "! Dead domains pruned:"
 
 # AdGuard official filters this list is deduplicated against.
 # Keep exactly these enabled in the AdGuard app, or the generated list may
@@ -70,17 +71,32 @@ RE_OFFICIAL_BLOCK = re.compile(r"^(\|\|([a-z0-9.\-]+)\^?)(\$badfilter)?$")
 RE_ALLOW_HOST = re.compile(r"^@@\|\|([a-z0-9.\-]+)")
 
 
+def previous_unpruned_count(path):
+    """Restore the previous build's baseline from its payload and actual removals."""
+    with open(path, encoding="utf-8-sig") as f:
+        lines = f.readlines()
+    total = list_io.count_rules(lines)
+    # No header before the first pruning, or whenever nothing was pruned.
+    headers = [s for s in map(str.strip, lines) if s.startswith(PRUNED_HEADER)]
+    if not headers:
+        return total
+    match = re.fullmatch(r"([0-9]+)(?:\s+\(.*\))?", headers[0][len(PRUNED_HEADER):].strip())
+    if len(headers) != 1 or not match:
+        sys.exit(f"ERROR: {path}: invalid or duplicate '{PRUNED_HEADER}' header")
+    return total + int(match[1])
+
+
 def check_output_size(path, total, allow_large_drop):
-    """Compare actual rule counts, not header values or physical line counts."""
+    """Compare deduplicated counts before dead-domain pruning in both builds."""
     if not os.path.isfile(path):
         return
-    with open(path, encoding="utf-8-sig") as f:
-        previous = list_io.count_rules(f)
+    previous = previous_unpruned_count(path)
+    print(f"deduplicated rules before dead-domain pruning: {previous} -> {total}")
     if total * 100 < previous * (100 - MAX_DROP_PERCENT):
-        message = (f"{path}: {previous} -> {total} rules, a drop of "
+        message = (f"{path} before dead-domain pruning: {previous} -> {total} rules, a drop of "
                    f"{1 - total / previous:.1%} (limit: {MAX_DROP_PERCENT}%)")
         if not allow_large_drop:
-            sys.exit(f"ABORT: {message}. Check the inputs and pruning state before "
+            sys.exit(f"ABORT: {message}. Check the upstream lists and filters before "
                      "retrying with --allow-large-drop.")
         print(f"WARNING: explicitly approved large drop: {message}")
 
@@ -206,7 +222,7 @@ def main():
                         help="do not treat a parent-domain rule as covering subdomains")
     parser.add_argument("--allow-large-drop", action="store_true",
                         help=f"approve a verified drop of more than {MAX_DROP_PERCENT}%% "
-                             "in output rules; input checks are still mandatory")
+                             "in deduplicated rules before pruning; input checks are still mandatory")
     parser.add_argument("--dead-file", default="dead-domains.json",
                         help="dead-domain streak state from prune_dead.py; "
                              "domains with streak >= 2 are excluded "
@@ -284,18 +300,19 @@ def main():
             removed += 1
             continue
         seen.add(domain)
-        if domain in dead:
-            pruned += 1
-        elif is_blocked_by_adguard(domain, all_blocks, all_exceptions, use_parent):
+        # Only count a dead domain if it would otherwise reach the subscription.
+        if is_blocked_by_adguard(domain, all_blocks, all_exceptions, use_parent):
             removed += 1
+        elif domain in dead:
+            pruned += 1
         else:
             kept.append(original)
 
-    # Check the final result (including pruning) before opening the output.
+    # Never publish an empty blocklist, even with an approved upstream drop.
     if not kept:
         sys.exit("ERROR: no blocking rules left after deduplication and pruning")
     total = len(preserved) + len(kept)
-    check_output_size(args.output, total, args.allow_large_drop)
+    check_output_size(args.output, total + pruned, args.allow_large_drop)
 
     # --- write output ----------------------------------------------------------
     now = datetime.datetime.now(datetime.timezone.utc)
@@ -313,7 +330,7 @@ def main():
         "! Source: https://anti-ad.net/adguard.txt",
         "! Deduplicated against AdGuard official filters - keep these enabled in the AdGuard app:",
     ] + [f"!   {fid}: {fname}" for fid, fname in ADGUARD_FILTERS] + ([
-        f"! Dead domains pruned: {pruned} (NXDOMAIN on 3 resolvers in 2 "
+        f"{PRUNED_HEADER} {pruned} (NXDOMAIN on 3 resolvers in 2 "
         f"consecutive weekly scans, see dead-domains.json)",
     ] if pruned else []) + [
         "",

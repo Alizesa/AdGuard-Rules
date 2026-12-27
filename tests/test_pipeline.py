@@ -319,26 +319,83 @@ class SubscriptionTests(unittest.TestCase):
         first = json.loads((self.root / "first-seen.json").read_text(encoding="utf-8"))
         self.assertEqual(set(first["domains"]), {"a.example"})
 
-    def test_drop_limit_applies_after_pruning_and_requires_explicit_confirmation(self):
-        self.write_source([f"||d{i}.example^" for i in range(5)])
+    def test_first_bulk_prune_after_two_scans_needs_no_approval(self):
+        rules = [f"||d{i}.example^" for i in range(10)]
+        self.write_source(rules)
         self.build()
-        self.dead.write_text('{"domains": {"d0.example": 2}}', encoding="utf-8")
-        self.build()  # A drop of exactly 20% is allowed.
+        candidates = {"d0.example", "d1.example", "d2.example"}
+        with patch.object(prune_dead, "utc_today") as clock, \
+                patch.object(prune_dead, "doh_status") as resolve:
+            resolve.side_effect = lambda url, d: 3 if d in candidates else 0
+            clock.return_value = date(2026, 12, 25)
+            self.scan()
+            self.build()
+            self.assert_subscription(self.output, rules)
+            clock.return_value = date(2027, 1, 3)
+            self.scan()
+        self.build()  # First pruning removes 30%, but the unpruned list is unchanged.
+        self.assert_subscription(self.output, rules[3:])
         before = self.output.read_bytes()
-        self.assertIn(b"! Total lines: 4\n", before)
-        self.dead.write_text('{"domains": {"d0.example": 2, "d1.example": 2}}',
+        self.assertIn(b"! Dead domains pruned: 3 ", before)
+        self.build()
+        self.assertEqual(self.output.read_bytes(), before)
+
+    def test_drop_guard_compares_both_builds_before_pruning(self):
+        rules = [f"||d{i}.example^" for i in range(10)]
+        self.dead.write_text('{"domains":{"d0.example":2,"d1.example":2,"d2.example":2}}',
                              encoding="utf-8")
-        with self.assertRaisesRegex(SystemExit, "--allow-large-drop"):
-            self.build()  # 4 -> 3 is a 25% drop.
+        self.write_source(rules)
+        self.build()
+        self.assert_subscription(self.output, rules[3:])
+        self.write_source(rules[:8])
+        self.build()  # 10 -> 8 is allowed even though the published count falls from 7 to 5.
+        self.assert_subscription(self.output, rules[3:8])
+        before = self.output.read_bytes()
+        self.write_source(rules[2:8])  # Two previously pruned domains disappear upstream.
+        with self.assertRaisesRegex(SystemExit, "8 -> 6.*--allow-large-drop"):
+            self.build()  # Same 5 published rules, but the pre-pruning drop is 25%.
         self.assertEqual(self.output.read_bytes(), before)
         self.build("--allow-large-drop")
-        self.assertIn(b"! Total lines: 3\n", self.output.read_bytes())
+        self.assert_subscription(self.output, rules[3:8])
+        self.assertIn(b"! Dead domains pruned: 1 ", self.output.read_bytes())
+
+    def test_pruning_cannot_mask_new_official_coverage_or_count_duplicates(self):
+        rules = [f"||d{i}.example^" for i in range(10)]
+        self.write_source(rules)
+        self.build()
+        before = self.output.read_bytes()
+        (self.root / "adguard_2.txt").write_text("\n".join(rules[:3]), encoding="utf-8")
+        self.write_source(rules + [rules[3]])
+        self.dead.write_text(json.dumps({"domains": {"d0.example": 2, "d3.example": 2,
+                                                     "absent.example": 2}}), encoding="utf-8")
+        with self.assertRaisesRegex(SystemExit, "10 -> 7.*--allow-large-drop"):
+            self.build()
+        self.assertEqual(self.output.read_bytes(), before)
+        self.build("--allow-large-drop")
+        self.assert_subscription(self.output, rules[4:])
+        self.assertIn(b"! Dead domains pruned: 1 ", self.output.read_bytes())
+
+    def test_invalid_previous_pruning_count_cannot_weaken_drop_guard(self):
+        self.write_source(["||live.example^"])
+        self.build()
+        original = self.output.read_bytes()
+        for header in (b"! Dead domains pruned: unknown\n", b"! Dead domains pruned: 2\n" * 2):
+            with self.subTest(header=header):
+                self.output.write_bytes(header + original)
+                with self.assertRaisesRegex(SystemExit, "Dead domains pruned"):
+                    self.build()
+                self.assertEqual(self.output.read_bytes(), header + original)
 
     def test_confirmation_cannot_bypass_source_or_empty_result_checks(self):
         self.source.write_text("!Total lines: 99103\n||one.example^\n", encoding="utf-8")
         with self.assertRaisesRegex(SystemExit, "Total lines"):
             self.build("--allow-large-drop")
         self.write_source(["||covered.example^", "@@||allowed.example^"])
+        with self.assertRaisesRegex(SystemExit, "no blocking rules"):
+            self.build("--allow-large-drop")
+        self.assertFalse(self.output.exists())
+        self.write_source(["||gone.example^", "@@||allowed.example^"])
+        self.dead.write_text('{"domains":{"gone.example":2}}', encoding="utf-8")
         with self.assertRaisesRegex(SystemExit, "no blocking rules"):
             self.build("--allow-large-drop")
         self.assertFalse(self.output.exists())
