@@ -30,7 +30,7 @@ means a resolver/network outage, not a mass extinction of ad domains.
 Usage:
     python scripts/prune_dead.py [--list antiad-deduped.txt]
                                  [--state dead-domains.json]
-                                 [--limit N]   # scan only first N (testing)
+                                 [--limit N]   # read-only sample, N > 0
 """
 
 import argparse
@@ -85,11 +85,11 @@ def main():
                         help="deduplicated list to scan")
     parser.add_argument("--state", default="dead-domains.json",
                         help="streak state file to read/update")
-    parser.add_argument("--limit", type=int, default=0,
-                        help="scan only the first N domains (testing)")
+    parser.add_argument("--limit", type=int,
+                        help="scan the first N domains without writing state (N > 0)")
     args = parser.parse_args()
-    if args.limit < 0:
-        parser.error("--limit must be non-negative")
+    if args.limit is not None and args.limit <= 0:
+        parser.error("--limit must be positive; omit it for a full scan")
 
     if not os.path.isfile(args.list):
         sys.exit(f"missing {args.list}")
@@ -113,8 +113,9 @@ def main():
     # The input is already pruned. Absence from it is not evidence of revival.
     previously_dead = {d for d, streak in old.items() if streak >= CONFIRM_STREAK}
     domains = sorted(domains | previously_dead)
-    if args.limit:
+    if args.limit is not None:
         domains = domains[:args.limit]
+        print("Read-only sample (--limit): state will not be updated")
     print(f"scanning {len(domains)} domains")
 
     # Pass 1: Google only. Only its NXDOMAINs need cross-checking; anything
@@ -136,6 +137,9 @@ def main():
               f"still NXDOMAIN, {err} errors")
         confirmed_this_scan = nx
     print(f"NXDOMAIN on all resolvers this scan: {len(confirmed_this_scan)}")
+    if args.limit is not None:
+        # Even an oversized sample is not a scheduled observation.
+        return
 
     # Update streaks: confirmed domains gain one, everything else resets.
     # Domains that were confirmed dead (streak >= 2) but are not NXDOMAIN
@@ -146,9 +150,6 @@ def main():
     # drop expired revived entries before adding new ones
     revived_since = {d: day for d, day in old_revived.items() if day >= cutoff}
     new = {d: old.get(d, 0) + 1 for d in confirmed_this_scan}
-    if args.limit:
-        # Nothing outside the sample was checked; keep its previous streak.
-        new.update((d, old[d]) for d in set(old).difference(domains))
     revived = previously_dead.intersection(domains) - confirmed_this_scan
     for d in revived:
         new[d] = 0

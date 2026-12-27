@@ -263,8 +263,11 @@ python scripts/build_refined.py --merge-threshold 5  # 可选紧凑模式（仅�
 
 ```bash
 python scripts/prune_dead.py                 # 全量扫描，写入 dead-domains.json
-python scripts/prune_dead.py --limit 300     # 只扫前 300 条，用于测试
+python scripts/prune_dead.py --limit 300     # 只读抽样，检查前 300 个域名
 ```
+
+`--limit N` 只接受正整数。指定后仅输出检测统计，不创建或修改状态文件，
+也不累计死亡次数。即使 N 大于域名总数、或使用 `--state` 指定了其他文件，仍是只读模式。
 
 ## 许可
 

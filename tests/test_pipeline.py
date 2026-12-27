@@ -3,7 +3,7 @@ import json
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from datetime import date, timedelta
 from pathlib import Path
 from unittest.mock import patch
@@ -86,6 +86,35 @@ class SubscriptionTests(unittest.TestCase):
             resolve.assert_called_once_with(prune_dead.RESOLVERS[0][1], "a.example")
         self.assertEqual(state["domains"]["z.example"], 2)
         self.assertNotIn("z.example", state.get("revived", {}))
+
+    def test_sample_checks_candidates_but_never_changes_state(self):
+        self.output.write_text("||a.example^\n||b.example^\n||c.example^\n", encoding="utf-8")
+        before = (b'{"updated":"2026-01-04","domains":{"a.example":1,"z.example":2},'
+                  b'"revived":{"old.example":"2025-01-01"}}\n')
+        for limit in (3, 300):
+            with self.subTest(limit=limit), patch.object(prune_dead, "doh_status") as resolve:
+                self.dead.write_bytes(before)
+                resolve.side_effect = lambda url, d: 3 if d == "a.example" else 0
+                self.scan("--limit", limit)
+                queried = [url for (url, d), _ in resolve.call_args_list if d == "a.example"]
+                self.assertCountEqual(queried, [url for _, url in prune_dead.RESOLVERS])
+                self.assertEqual(self.dead.read_bytes(), before)
+
+    def test_sample_does_not_create_missing_state(self):
+        self.output.write_text("||live.example^\n", encoding="utf-8")
+        with patch.object(prune_dead, "doh_status", return_value=0):
+            run_cli(prune_dead, "--list", self.output, "--state", self.dead, "--limit", 1)
+        self.assertFalse(self.dead.exists())
+
+    def test_nonpositive_limit_cannot_start_a_full_scan(self):
+        self.output.write_text("||live.example^\n", encoding="utf-8")
+        for limit in (-1, 0):
+            with self.subTest(limit=limit), patch.object(prune_dead, "doh_status") as resolve:
+                with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
+                    run_cli(prune_dead, "--list", self.output, "--state", self.dead, "--limit", limit)
+                self.assertEqual(error.exception.code, 2)
+                resolve.assert_not_called()
+                self.assertFalse(self.dead.exists())
 
     def test_empty_input_still_aborts_with_confirmed_domains(self):
         self.output.write_text("! no rules\n", encoding="utf-8")
