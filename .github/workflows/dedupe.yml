@@ -68,10 +68,7 @@ jobs:
       - name: Build refined subscriptions
         run: |
           set -e
-          if [ ! -f first-seen.json ]; then
-            python scripts/build_refined.py --bootstrap
-          fi
-          python scripts/build_refined.py
+          python scripts/build_refined.py --bootstrap-if-needed
           wc -l refined/*.txt
 
       - name: Commit result if changed

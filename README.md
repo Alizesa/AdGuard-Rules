@@ -199,12 +199,12 @@ https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/refined/longtail-co
 
 - 分类靠词典加启发式（`scripts/classify.py`）。加入 AdGuard DNS 过滤器
   作为去重基准后，原本占比最大的廉价 TLD（.site/.online/.space/.website）
-  几乎全部被覆盖，因此取消了 cheap-tld 桶；剩余长尾只按「首次出现时间」
-  （`first-seen.json`，由 git 历史回溯 + 每日维护）分成 new / legacy，
+  几乎全部被覆盖，因此取消了 cheap-tld 桶；剩余长尾按首见日期分成 new / legacy，
   再把 legacy 按确定性信号拆成 warm / cold（信号不依赖 AdGuard 日志，
   每天自动重算，不会漂移）。
-- `longtail-new` 是**单调**分层：首见日期晚于 bootstrap 日期的未知归属
-  域名永远留在 new，不会像滚动 90 天窗口那样每天漏出一批。
+- `first-seen.json` 只记录当前主订阅中的普通拦截域名。首见日期指本次**连续出现**
+  的起始日（UTC）：持续在列就保留原日期，移出即删除，重新出现则从当天算起。
+  首见日期晚于基准日的未知归属域名进入 `longtail-new`，不会随时间推移自动退出。
 - 默认**不做父域名合并**，细化文件是原订阅的精确拆分。需要更紧凑时
   可手动加 `--merge-threshold 5`：只合并分类为 sdk/tracking 的根域名下
   ≥5 条子域名规则（未知归属、大厂、CDN、归因根域名一律不合并），
@@ -251,17 +251,22 @@ curl -fsSL -o lists/adguard_15.txt https://adguardteam.github.io/AdGuardSDNSFilt
 curl -fsSL -o lists/oisd-small.txt https://small.oisd.nl/
 curl -fsSL -o lists/hagezi-multi.txt https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/multi.txt
 python scripts/dedupe.py
-# 首次需要从 git 历史回溯首见日期（需要完整历史，仓库不大）
-python scripts/build_refined.py --bootstrap
-python scripts/build_refined.py
+# 首次运行或迁移旧版首见状态时需要完整的 Git 历史
+python scripts/build_refined.py --bootstrap-if-needed
 ```
 
 离线回归测试：在仓库根目录执行 `python -m unittest discover -v`，不访问 DNS，也不改写仓库中的订阅或状态。
 
 `build_refined.py` 默认读取 `antiad-deduped.txt`，生成 `refined/*.txt`，并维护
-`first-seen.json`（只有域集合变化时才重写，避免无意义的每日提交）。细化文件头
-沿用 `antiad-deduped.txt` 的 `Version` / `TimeUpdated`，上游不变时细化文件也不会
-凭空产生变化。
+`first-seen.json`。细化文件头沿用主订阅的 `Version` / `TimeUpdated`。
+
+日常工作流使用 `--bootstrap-if-needed`。状态缺失或仍是旧版时，先按主线提交顺序
+回放已提交的主订阅，再处理工作区中的新列表。分层成功后才写入状态和 `history_version`；
+后续构建直接增量更新，状态未变时不重写。回放需要完整历史，浅克隆或历史列表校验失败
+时会停止，不覆盖原状态。
+
+需要强制重建时可运行 `python scripts/build_refined.py --bootstrap`。它只根据已提交的
+主订阅重建状态并退出，不包含未提交的改动，也不生成细化文件。
 
 脚本选项：
 

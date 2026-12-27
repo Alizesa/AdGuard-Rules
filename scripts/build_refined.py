@@ -12,7 +12,7 @@ Partition (precedence order, disjoint and exhaustive):
                        website ad subdomains, big-platform subdomains,
                        CDN-hosted, plus @@ exceptions and other lines
   longtail-new.txt     unknown-owner domains first seen after the bootstrap
-                       date (--bootstrap-date, default 2026-08-12) - likely
+                       date (--bootstrap-date or state file) - likely
                        active; monotonic, so a domain never falls out of this
                        bucket as it ages
   longtail-warm.txt    legacy unknown-owner domains with a positive signal:
@@ -33,18 +33,18 @@ single parent rule, but only for roots classified as sdk/tracking (never
 for unknown-owner, big-platform, CDN or attribution roots), because
 collapsing a shared root would block the whole domain.
 
-First-seen state (first-seen.json) is maintained here: new domains get
-today's date, vanished domains are dropped (if one returns, it counts as
-new again). The file is only rewritten when the domain set changes, so
-unchanged runs do not create churn commits. Bootstrap from git history
-once with:
-    python scripts/build_refined.py --bootstrap
-(requires full history: actions/checkout with fetch-depth: 0)
+First-seen dates mark the start of each domain's current uninterrupted
+presence. Both daily builds and Git replay drop vanished domains and date
+returns as new (UTC). Use --bootstrap-if-needed to initialize or migrate
+state from full history before applying the working copy. Use --bootstrap
+to rebuild only the committed state and exit. Replay requires a full clone
+(actions/checkout with fetch-depth: 0).
 
 Usage:
     python scripts/build_refined.py [--list antiad-deduped.txt]
                                     [--state first-seen.json]
                                     [--outdir refined]
+                                    [--bootstrap | --bootstrap-if-needed]
                                     [--bootstrap-date 2026-08-12]
                                     [--public-list lists/oisd-small.txt]
                                     [--merge-threshold 0]
@@ -58,6 +58,7 @@ import re
 import subprocess
 import sys
 from collections import defaultdict
+from pathlib import Path
 
 if __package__:
     from . import list_io
@@ -67,6 +68,8 @@ else:
     from classify import MERGE_EXCLUSIONS, classify, registrable
 
 RE_BLOCK = re.compile(r"^\|\|([a-z0-9.\-]+)\^$")
+# Unversioned bootstraps kept the earliest appearance, even across gaps.
+HISTORY_VERSION = 2
 
 FILES = {
     "core": "identifiable rules (SDK/attribution/tracking/web/big-platform/CDN) + exceptions",
@@ -138,47 +141,76 @@ def split_legacy(legacy, core, public):
     return sorted(warm), sorted(cold)
 
 
-def bootstrap_state(list_path, state_path):
-    """Rebuild first-seen dates from git history of the list file."""
-    out = subprocess.run(
-        ["git", "log", "--reverse", "--format=%H %ad", "--date=short",
-         "--", list_path],
-        capture_output=True, text=True, check=True).stdout.strip().splitlines()
-    if not out:
+def utc_today():
+    return datetime.datetime.now(datetime.timezone.utc).date()
+
+
+def next_first_seen(previous, domains, day):
+    """Only uninterrupted membership carries a date into the next snapshot."""
+    return {domain: previous.get(domain, day) for domain in domains}
+
+
+def bootstrap_state(list_path, state_path=None):
+    """Replay committed snapshots; builds defer writing until partitioning succeeds."""
+    path = Path(list_path).resolve()
+
+    def git(*args):
+        result = subprocess.run(["git", *args], cwd=path.parent, check=True,
+                                stdout=subprocess.PIPE)
+        return result.stdout.decode("utf-8-sig")
+
+    if git("rev-parse", "--is-shallow-repository").strip() == "true":
+        sys.exit("cannot rebuild first-seen dates from shallow history; use fetch-depth: 0")
+    # Follow the published branch, not intermediate snapshots on merged branches.
+    commits = git("log", "--reverse", "--first-parent", "--format=%H %at",
+                  "--", path.name).splitlines()
+    if not commits:
         sys.exit(f"no git history for {list_path}")
     first_seen = {}
-    for line in out:
-        sha, day = line.split()
-        content = subprocess.run(
-            ["git", "show", f"{sha}:{list_path}"],
-            capture_output=True, text=True, check=True).stdout
-        for raw in content.splitlines():
-            m = RE_BLOCK.match(raw.strip())
-            if m and m.group(1) not in first_seen:
-                first_seen[m.group(1)] = day
-    bootstrap_day = out[0].split()[1]
-    write_state(state_path, first_seen, bootstrap=bootstrap_day)
+    bootstrap_day = updated = None
+    for entry in commits:
+        sha, timestamp = entry.split()
+        instant = datetime.datetime.fromtimestamp(int(timestamp), datetime.timezone.utc)
+        day = instant.date().isoformat()
+        bootstrap_day = bootstrap_day or day
+        lines = git("show", f"{sha}:./{path.name}").splitlines()
+        source = f"{sha[:12]}:{path.name}"
+        list_io.validate_rule_count(source, lines)
+        domains = {m[1] for raw in lines if (m := RE_BLOCK.match(raw.strip()))}
+        if not domains:
+            sys.exit(f"{source}: no ||domain^ rules found - refusing to rebuild first-seen dates")
+        if domains != first_seen.keys():
+            first_seen = next_first_seen(first_seen, domains, day)
+            updated = day
+    data = {"domains": first_seen, "updated": updated, "bootstrap": bootstrap_day,
+            "history_version": HISTORY_VERSION}
+    if state_path is not None:
+        write_state(state_path, **data)
     print(f"bootstrapped {len(first_seen)} first-seen dates "
-          f"from {len(out)} commits ({bootstrap_day} .. {out[-1].split()[1]})")
+          f"from {len(commits)} commits ({bootstrap_day} .. {day})")
+    return data
 
 
-def write_state(state_path, domains, updated=None, bootstrap=None):
-    """Write first-seen state; skip the write when the domain map is unchanged."""
+def write_state(state_path, domains, updated=None, bootstrap=None, history_version=None):
+    """Skip unchanged state, but persist a completed history migration once."""
     if os.path.isfile(state_path):
         try:
             with open(state_path, encoding="utf-8") as f:
                 data = json.load(f)
             if bootstrap is None:
                 bootstrap = data.get("bootstrap")
-            if data.get("domains", {}) == domains and data.get("bootstrap") == bootstrap:
+            if (data.get("domains", {}) == domains and data.get("bootstrap") == bootstrap
+                    and data.get("history_version") == history_version):
                 return False
         except ValueError:
             pass
-    updated = updated or datetime.date.today().isoformat()
+    updated = updated or utc_today().isoformat()
     with list_io.atomic_output(state_path) as f:
         f.write('{\n "updated": "%s",\n' % updated)
         if bootstrap:
             f.write(' "bootstrap": "%s",\n' % bootstrap)
+        if history_version is not None:
+            f.write(' "history_version": %s,\n' % json.dumps(history_version))
         f.write(' "domains": {\n')
         items = sorted(domains.items())
         for i, (d, day) in enumerate(items):
@@ -223,7 +255,7 @@ def main():
                         help="date (YYYY-MM-DD) before which first-seen dates are "
                              "unknown; unknown-owner domains first seen after it "
                              "go to longtail-new. Default: the bootstrap date "
-                             "recorded in first-seen.json, else 2026-08-12")
+                             "recorded in first-seen.json, else the earliest active date")
     parser.add_argument("--public-list", action="append", default=None,
                         help="extra blocklist used as a warm signal for legacy "
                              "domains (repeatable; default: lists/oisd-small.txt "
@@ -231,8 +263,11 @@ def main():
     parser.add_argument("--merge-threshold", type=int, default=0,
                         help="compact mode: collapse >= N subdomains into the "
                              "parent rule (only sdk/tracking roots); 0 = off")
-    parser.add_argument("--bootstrap", action="store_true",
-                        help="rebuild first-seen state from git history, then exit")
+    history = parser.add_mutually_exclusive_group()
+    history.add_argument("--bootstrap", action="store_true",
+                         help="rebuild first-seen state from Git history, then exit")
+    history.add_argument("--bootstrap-if-needed", action="store_true",
+                         help="replay Git history for missing or legacy state, then build")
     args = parser.parse_args()
 
     if args.bootstrap:
@@ -267,25 +302,24 @@ def main():
     print(f"input: {len(domains)} blocking rules, {len(preserved)} other lines")
 
     # --- first-seen state ----------------------------------------------------
-    today = datetime.date.today()
-    state = {}
-    bootstrap = None
+    today = utc_today()
+    data = {}
     if os.path.isfile(args.state):
         with open(args.state, encoding="utf-8") as f:
             data = json.load(f)
-            state = data.get("domains", {})
-            bootstrap = data.get("bootstrap")
-    else:
-        print("WARNING: no first-seen state - run --bootstrap once, "
-              "otherwise everything counts as new today")
-    new_state = {}
-    for d in domains:
-        new_state[d] = state.get(d, today.isoformat())
-    if args.bootstrap_date:
-        bootstrap = args.bootstrap_date
+    # Keep an explicitly configured cutoff when upgrading an existing state file.
+    bootstrap = args.bootstrap_date or data.get("bootstrap")
+    if args.bootstrap_if_needed and data.get("history_version") != HISTORY_VERSION:
+        data = bootstrap_state(args.list)
+        bootstrap = bootstrap or data["bootstrap"]
+    elif not data:
+        print("WARNING: no first-seen state - using today for all domains; "
+              "run with --bootstrap-if-needed to recover history")
+    state = data.get("domains", {})
+    new_state = next_first_seen(state, domains, today.isoformat())
     if not bootstrap:
         # fallback for state files written before "bootstrap" was recorded
-        bootstrap = min(new_state.values()) if new_state else today.isoformat()
+        bootstrap = min(new_state.values())
     added = sum(1 for d in domains if d not in state)
     print(f"bootstrap date: {bootstrap} (unknown-owner domains first seen "
           f"after it go to longtail-new)")
@@ -347,7 +381,9 @@ def main():
               + (f" + {len(extra)} preserved lines" if extra else ""))
 
     # Don't discard history until all inputs and the partition have passed checks.
-    changed = write_state(args.state, new_state, bootstrap=bootstrap)
+    updated = data.get("updated") if new_state == state else today.isoformat()
+    changed = write_state(args.state, new_state, updated=updated, bootstrap=bootstrap,
+                          history_version=data.get("history_version"))
     print(f"first-seen: {added} new domains today, state holds {len(new_state)}"
           + ("" if changed else " (unchanged, state not rewritten)"))
 
