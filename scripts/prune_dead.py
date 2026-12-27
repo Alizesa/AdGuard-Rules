@@ -10,7 +10,9 @@ AdGuard. This script finds such domains so dedupe.py can drop them.
 Conservative on purpose. A domain counts as dead only when ALL of these hold:
   * NXDOMAIN from three independent DoH resolvers (Google, Cloudflare,
     AliDNS) in the same scan, and
-  * that repeats in two consecutive weekly scans (streak >= 2).
+  * that repeats in two consecutive full scans at least 7 calendar days apart (UTC).
+An early rerun skips DNS and writes nothing. Failed scans and read-only
+samples do not change the date of the last successful full scan.
 Any other outcome - resolves, NODATA (exists but no address record),
 SERVFAIL, timeout - resets the streak. NODATA/SERVFAIL domains are kept:
 they are probably dead too, but "probably" is not enough to drop a rule.
@@ -55,11 +57,35 @@ RESOLVERS = [
 
 RE_BLOCK = re.compile(r"^\|\|([a-z0-9.\-]+)\^$")
 CONFIRM_STREAK = 2
+SCAN_INTERVAL = datetime.timedelta(days=7)
 MAX_NXDOMAIN_RATIO = 0.40
 MAX_ERROR_RATIO = 0.20
 # A revived domain (previously streak >= 2, now resolves) is remembered with
 # streak 0 for this many days, then dropped from the state file.
 REVIVED_KEEP_DAYS = 30
+
+
+def utc_today():
+    return datetime.datetime.now(datetime.timezone.utc).date()
+
+
+def scan_due(state, today):
+    """Use the last successful scan, not the most recent attempted rerun."""
+    if "updated" not in state and not state.get("domains"):
+        return True  # first scan
+    try:
+        previous = datetime.date.fromisoformat(state.get("updated"))
+        if previous.isoformat() != state["updated"]:
+            raise ValueError  # reject alternate formats accepted by newer Python versions
+    except (ValueError, TypeError):
+        sys.exit("ABORT: missing or invalid 'updated' date in scan state; expected YYYY-MM-DD")
+    if previous > today:
+        sys.exit(f"ABORT: scan state 'updated' date {previous} is after today ({today} UTC)")
+    if today - previous < SCAN_INTERVAL:
+        print(f"Skipping early rerun: last full scan {previous}, next eligible date "
+              f"{previous + SCAN_INTERVAL} UTC. State unchanged.")
+        return False
+    return True
 
 
 def doh_status(url_template, domain):
@@ -144,6 +170,9 @@ def main():
     if os.path.isfile(args.state):
         with open(args.state, encoding="utf-8") as f:
             data = json.load(f)
+    today = utc_today()
+    if args.limit is None and not scan_due(data, today):
+        return
     old = data.get("domains", {})
     old_revived = data.get("revived", {})
 
@@ -163,7 +192,6 @@ def main():
 
     # Update streaks: confirmed domains gain one, everything else resets.
     # Reset on inconclusive answers too, but only record a revival on NOERROR.
-    today = datetime.date.today()
     cutoff = (today - datetime.timedelta(days=REVIVED_KEEP_DAYS)).isoformat()
     # drop expired revived entries before adding new ones
     revived_since = {d: day for d, day in old_revived.items() if day >= cutoff}

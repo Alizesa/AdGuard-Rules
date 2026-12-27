@@ -55,11 +55,11 @@ class SubscriptionTests(unittest.TestCase):
         self.write_source([rule] + [f"||live{i}.example^" for i in range(5)])
         self.build()
         start = date(2026, 1, 4)
-        with patch.object(prune_dead.datetime, "date", wraps=date) as clock, \
+        with patch.object(prune_dead, "utc_today") as clock, \
                 patch.object(prune_dead, "doh_status") as resolve:
             resolve.side_effect = lambda url, d: 3 if d == target else 0
             for week in range(6):
-                clock.today.return_value = start + timedelta(weeks=week)
+                clock.return_value = start + timedelta(weeks=week)
                 resolve.reset_mock()
                 state = self.scan()
                 queried = [url for (url, d), _ in resolve.call_args_list if d == target]
@@ -69,14 +69,73 @@ class SubscriptionTests(unittest.TestCase):
                 self.build()
                 self.assertEqual(rule in self.output.read_text(encoding="utf-8"), week == 0)
 
-            clock.today.return_value = start + timedelta(weeks=6)
+            clock.return_value = start + timedelta(weeks=6)
             resolve.side_effect = None
             resolve.return_value = 0
             state = self.scan()
             self.assertEqual(state["domains"][target], 0)
-            self.assertEqual(state["revived"][target], clock.today.return_value.isoformat())
+            self.assertEqual(state["revived"][target], clock.return_value.isoformat())
             self.build()
             self.assertIn(rule, self.output.read_text(encoding="utf-8"))
+
+    def test_retries_do_not_double_count_or_postpone_next_week(self):
+        self.output.write_text("||gone.example^\n||a.example^\n||b.example^\n", encoding="utf-8")
+        start = date(2026, 12, 25)
+        with patch.object(prune_dead, "utc_today", return_value=start) as clock, \
+                patch.object(prune_dead, "doh_status") as resolve:
+            resolve.side_effect = lambda url, d: 3 if d == "gone.example" else 0
+            first = self.scan()
+            self.assertEqual(first["domains"], {"gone.example": 1})
+            before = self.dead.read_bytes()
+            resolve.reset_mock()
+            for days in (0, 1, 2, 6):
+                clock.return_value = start + timedelta(days=days)
+                self.scan()
+                resolve.assert_not_called()
+                self.assertEqual(self.dead.read_bytes(), before)
+
+            clock.return_value = start + timedelta(days=7)
+            state = self.scan()
+            self.assertEqual(state["updated"], "2027-01-01")
+            self.assertEqual(state["domains"], {"gone.example": 2})
+            resolve.reset_mock()
+            self.assertEqual(self.scan(), state)
+            resolve.assert_not_called()
+
+    def test_sample_can_run_inside_the_weekly_interval(self):
+        self.output.write_text("||a.example^\n", encoding="utf-8")
+        before = b'{"updated":"2026-01-04","domains":{"a.example":1}}\n'
+        self.dead.write_bytes(before)
+        with patch.object(prune_dead, "utc_today", return_value=date(2026, 1, 4)), \
+                patch.object(prune_dead, "doh_status", return_value=0) as resolve:
+            self.scan("--limit", 1)
+            resolve.assert_called_once()
+        self.assertEqual(self.dead.read_bytes(), before)
+
+    def test_failed_weekly_scan_can_be_retried_immediately(self):
+        self.output.write_text("||a.example^\n", encoding="utf-8")
+        before = b'{"updated":"2026-01-04","domains":{"a.example":1}}\n'
+        self.dead.write_bytes(before)
+        with patch.object(prune_dead, "utc_today", return_value=date(2026, 1, 12)), \
+                patch.object(prune_dead, "doh_status", side_effect=[None, 0]):
+            with self.assertRaisesRegex(SystemExit, "ABORT.*google"):
+                self.scan()
+            self.assertEqual(self.dead.read_bytes(), before)
+            self.assertEqual(self.scan(), {"updated": "2026-01-12", "domains": {}})
+
+    def test_unreliable_previous_scan_date_cannot_advance_a_streak(self):
+        self.output.write_text("||a.example^\n", encoding="utf-8")
+        for metadata in ({}, {"updated": "invalid"}, {"updated": None},
+                         {"updated": "20260101"}, {"updated": "2026-01-06"}):
+            with self.subTest(metadata=metadata):
+                before = json.dumps({**metadata, "domains": {"a.example": 1}}).encode()
+                self.dead.write_bytes(before)
+                with patch.object(prune_dead, "utc_today", return_value=date(2026, 1, 5)), \
+                        patch.object(prune_dead, "doh_status") as resolve:
+                    with self.assertRaisesRegex(SystemExit, "ABORT.*updated"):
+                        self.scan()
+                    resolve.assert_not_called()
+                self.assertEqual(self.dead.read_bytes(), before)
 
     def test_unscanned_domain_is_not_revived(self):
         self.output.write_text("||a.example^\n", encoding="utf-8")
@@ -140,7 +199,8 @@ class SubscriptionTests(unittest.TestCase):
                             return failure
                         return 3 if domain in candidates else 0
 
-                    with patch.object(prune_dead, "doh_status", side_effect=answer) as resolve:
+                    with patch.object(prune_dead, "utc_today", return_value=date(2026, 1, 11)), \
+                            patch.object(prune_dead, "doh_status", side_effect=answer) as resolve:
                         with self.assertRaisesRegex(SystemExit, f"ABORT.*{name}"):
                             self.scan()
                     self.assertEqual(self.dead.read_bytes(), before)
@@ -167,7 +227,8 @@ class SubscriptionTests(unittest.TestCase):
 
     def test_exact_thresholds_allow_progress_without_false_revival(self):
         self.output.write_text("".join(f"||d{i}.example^\n" for i in range(15)), encoding="utf-8")
-        self.dead.write_text('{"domains":{"d0.example":2,"d1.example":1,"d5.example":2}}',
+        self.dead.write_text('{"updated":"2026-01-04",'
+                             '"domains":{"d0.example":2,"d1.example":1,"d5.example":2}}',
                              encoding="utf-8")
         google, cloudflare, alidns = [url for _, url in prune_dead.RESOLVERS]
         candidates = {f"d{i}.example" for i in range(6)}
@@ -181,7 +242,8 @@ class SubscriptionTests(unittest.TestCase):
                 return 2  # exactly 20% errors, not evidence of revival
             return 3
 
-        with patch.object(prune_dead, "doh_status", side_effect=answer):
+        with patch.object(prune_dead, "utc_today", return_value=date(2026, 1, 11)), \
+                patch.object(prune_dead, "doh_status", side_effect=answer):
             state = self.scan()
         self.assertEqual(state["domains"]["d1.example"], 2)
         self.assertEqual(state["domains"].get("d0.example", 0), 0)
@@ -204,9 +266,10 @@ class SubscriptionTests(unittest.TestCase):
 
     def test_failed_state_write_keeps_previous_scan(self):
         self.output.write_text("||live.example^\n", encoding="utf-8")
-        before = b'{"domains":{"live.example":1}}\n'
+        before = b'{"updated":"2026-01-04","domains":{"live.example":1}}\n'
         self.dead.write_bytes(before)
-        with patch.object(prune_dead, "doh_status", return_value=0), \
+        with patch.object(prune_dead, "utc_today", return_value=date(2026, 1, 11)), \
+                patch.object(prune_dead, "doh_status", return_value=0), \
                 patch.object(prune_dead.json, "dump", side_effect=OSError("interrupted")):
             with self.assertRaises(OSError):
                 self.scan()
