@@ -328,6 +328,40 @@ class SubscriptionTests(unittest.TestCase):
             self.build()
         self.assertFalse(self.output.exists())
 
+    def test_fully_cancelled_download_still_fails_validation(self):
+        self.write_source(["||live.example^"])
+        (self.root / "adguard_3.txt").write_text(
+            "||covered.example^\n||covered.example^$badfilter\n", encoding="utf-8")
+        with self.assertRaisesRegex(SystemExit, "filter 3 .*0 block rules"):
+            self.build()
+        self.assertFalse(self.output.exists())
+
+    def test_cross_filter_badfilter_is_order_independent(self):
+        self.write_source(["||sub.ads.example^", "||other.example^", "||live.example^"])
+        block = "||ads.example^\n||other.example^\n@@||other.example^$document\n"
+        cancel = "||ads.example^$badfilter\n@@||other.example^$document,badfilter\n"
+        for first, second in ((block, cancel), (cancel, block)):
+            with self.subTest(first=first):
+                for fid, rules in ((2, first), (3, second)):
+                    (self.root / f"adguard_{fid}.txt").write_text(
+                        "||covered.example^\n" + rules, encoding="utf-8")
+                self.build()
+                actual = self.output.read_text(encoding="utf-8").splitlines()
+                self.assertIn("||sub.ads.example^", actual)
+                self.assertNotIn("||other.example^", actual)
+
+    def test_web_and_dns_cancellations_are_independent(self):
+        self.write_source(["||web.example^", "||dns.example^", "||live.example^"])
+        (self.root / "adguard_2.txt").write_text(
+            "||web.example^\n||dns.example^$badfilter\n", encoding="utf-8")
+        (self.root / "adguard_15.txt").write_text(
+            "||dns.example^\n||web.example^$badfilter\n", encoding="utf-8")
+        self.build()
+        actual = self.output.read_text(encoding="utf-8").splitlines()
+        self.assertIn("||live.example^", actual)
+        self.assertNotIn("||web.example^", actual)
+        self.assertNotIn("||dns.example^", actual)
+
     def test_truncated_deduped_list_cannot_erase_first_seen_or_refined_files(self):
         self.write_source(["||one.example^", "||two.example^"])
         self.build()

@@ -6,16 +6,17 @@ anti-AD (https://anti-ad.net/adguard.txt) is essentially a domain blocklist:
 every blocking rule is an unmodified `||domain^` (no modifiers, no cosmetic
 rules). We therefore only have to decide, for each blocked domain, whether an
 enabled AdGuard official filter already blocks that domain *unconditionally*
-(no `$`-modifier restriction) and is not overridden by a whole-domain
+(no `$`-modifier restriction) and is not overridden by an
 `@@`-exception in those same filters. If so, the anti-AD rule is redundant.
 
 Conservative on purpose:
-  * rules with modifiers (`$third-party`, `$domain=`, ...) are never treated
-    as coverage - a modifier may narrow the scope,
-  * exception rules with modifiers are ignored too,
+  * resolve `$badfilter` against full rules within each engine (web or DNS)
+    before reducing the remaining rules to domains,
+  * blocking rules with modifiers (`$third-party`, `$domain=`, ...) are never
+    treated as coverage - a modifier may narrow the scope,
   * a parent-domain cover (`||example.com^` covers `sub.example.com`) is only
-    applied when no whole-domain `@@`-exception targets the domain or any of
-    its parents,
+    applied when no `@@||` exception, even with a path or modifiers, targets
+    the domain or any of its parents,
   * every non-`||domain^` line of anti-AD (its `@@` allow rules etc.) is kept
     verbatim, so dedup can never lose behavior anti-AD explicitly adds.
 
@@ -66,17 +67,12 @@ ADGUARD_FILTERS = [
     (224, "AdGuard Chinese"),
 ]
 
-# Whole-domain rule shapes we consider as *full* coverage / exception.
+# Whole-domain rule shapes we consider as *full* coverage.
 # e.g. `||example.com^` / `||example.com` block the domain and all subdomains.
 RE_BLOCK = re.compile(r"^\|\|([a-z0-9.\-]+)\^$")
-RE_BLOCK_BARE = re.compile(r"^\|\|([a-z0-9.\-]+)$")
-RE_ALLOW = re.compile(r"^@@\|\|([a-z0-9.\-]+)\^$")
-RE_ALLOW_BARE = re.compile(r"^@@\|\|([a-z0-9.\-]+)$")
-
-
-def read_lines(path):
-    with open(path, encoding="utf-8-sig") as f:
-        return f.readlines()
+# Only a sole $badfilter can cancel an unmodified block. Preserve the optional ^.
+RE_OFFICIAL_BLOCK = re.compile(r"^(\|\|([a-z0-9.\-]+)\^?)(\$badfilter)?$")
+RE_ALLOW_HOST = re.compile(r"^@@\|\|([a-z0-9.\-]+)")
 
 
 def check_output_size(path, total, allow_large_drop):
@@ -94,46 +90,100 @@ def check_output_size(path, total, allow_large_drop):
         print(f"WARNING: explicitly approved large drop: {message}")
 
 
-def load_adguard_filter(path):
-    """Return (blocks, exceptions) domain sets for one AdGuard filter.
+def split_rule(line):
+    """Split at the first unescaped '$', then unescaped commas, keeping escapes."""
+    parts = []
+    start = 0
+    # Consume backslash pairs together so an escaped separator stays literal.
+    for match in re.finditer(r"\\.|[$,]", line):
+        if match[0] == ("," if parts else "$"):
+            parts.append(line[start:match.start()])
+            start = match.end()
+    parts.append(line[start:])
+    return parts
 
-    blocks      domains blocked unconditionally (whole domain, no modifiers)
-    exceptions  domains allowed by any `@@||domain` rule (with or without
-                modifiers). A modified exception (e.g. `@@||d^$document`,
-                `$important`, `$third-party`) still means AdGuard does *not*
-                block the domain in some contexts, so it must prevent dedup
-                or we could drop a rule anti-AD relies on.
 
-    `$badfilter` rules cancel an earlier rule: `||d^$badfilter` removes `d`
-    from blocks and `@@||d^$badfilter` removes `d` from exceptions.
-    """
-    blocks = set()
-    exceptions = set()
-    bad_blocks = set()
-    bad_exceptions = set()
-    for raw in read_lines(path):
-        line = raw.strip()
-        if not line or line.startswith(("!", "#", "$")):
+def exception_keys(pattern, modifiers):
+    """Keep exact rule text, except that positive $domain sites cancel separately."""
+    if not modifiers:
+        yield pattern
+        return
+    for i, modifier in enumerate(modifiers):
+        if not modifier.startswith("domain=") or "|" not in modifier:
             continue
-        if line.startswith("@@"):
-            m = re.match(r"^@@\|\|([a-z0-9.\-]+)", line)
-            if m:
-                domain = m.group(1).lower()
-                if "$badfilter" in line:
-                    bad_exceptions.add(domain)
+        sites = modifier[len("domain="):].split("|")
+        # Exclusions, wildcard TLDs and more complex expressions need an exact match.
+        if all(re.fullmatch(r"[a-zA-Z0-9.\-]+", site) for site in sites):
+            for site in sites:
+                scoped = modifiers[:i] + ["domain=" + site] + modifiers[i + 1:]
+                yield pattern + "$" + ",".join(scoped)
+            return
+    yield pattern + "$" + ",".join(modifiers)
+
+
+class AdGuardRules:
+    """Full rule identities for one engine; cancellation can cross filter files."""
+
+    def __init__(self):
+        self.blocks = {}
+        self.exceptions = {}
+        self.disabled = set()
+
+    def update(self, other):
+        self.blocks.update(other.blocks)
+        self.exceptions.update(other.exceptions)
+        self.disabled.update(other.disabled)
+
+    def domains(self):
+        """Project only active rules onto domains, including narrow exceptions."""
+        return ({d for rule, d in self.blocks.items() if rule not in self.disabled},
+                {d for rule, d in self.exceptions.items() if rule not in self.disabled})
+
+
+def load_adguard_filter(path, *, engine=None):
+    """Return this file's active domains and optionally collect its raw rules.
+
+    Check each download in isolation, but defer final coverage to the engine:
+    another filter may contain either the target or its cancellation.
+    """
+    rules = AdGuardRules()
+    with open(path, encoding="utf-8-sig") as f:
+        for raw in f:
+            line = raw.strip()
+            if m := RE_OFFICIAL_BLOCK.match(line):
+                rule, domain, cancelled = m.groups()
+                if cancelled:
+                    rules.disabled.add(rule)
                 else:
-                    exceptions.add(domain)
-        elif line.startswith("||"):
-            if "$badfilter" in line:
-                m = re.match(r"^\|\|([a-z0-9.\-]+)", line)
-                if m:
-                    bad_blocks.add(m.group(1).lower())
-                continue
-            m = RE_BLOCK.match(line) or RE_BLOCK_BARE.match(line)
-            if m:
-                blocks.add(m.group(1).lower())
-        # anything else (modifiers, regex, cosmetic, ...) -> not treated as coverage
-    return blocks - bad_blocks, exceptions - bad_exceptions
+                    rules.blocks[rule] = domain
+            elif m := RE_ALLOW_HOST.match(line):
+                pattern, *modifiers = split_rule(line)
+                if "badfilter" in modifiers:
+                    modifiers.remove("badfilter")
+                    rules.disabled.update(exception_keys(pattern, modifiers))
+                else:
+                    for key in exception_keys(pattern, modifiers):
+                        rules.exceptions[key] = m[1]
+    if engine is not None:
+        engine.update(rules)
+    return rules.domains()
+
+
+def load_adguard_filters(lists_dir):
+    web, dns = AdGuardRules(), AdGuardRules()
+    for fid, fname in ADGUARD_FILTERS:
+        path = os.path.join(lists_dir, f"adguard_{fid}.txt")
+        if not os.path.isfile(path):
+            sys.exit(f"missing {path} (is the workflow up to date?)")
+        engine = dns if fid == 15 else web
+        blocks, exceptions = load_adguard_filter(path, engine=engine)
+        print(f"  [{fid:>3}] {fname:<34} blocks={len(blocks):>7} exceptions={len(exceptions):>5}")
+        if not blocks:
+            sys.exit(f"ERROR: filter {fid} ({fname}) parsed to 0 block rules - "
+                     "check the download before publishing")
+    web_blocks, web_exceptions = web.domains()
+    dns_blocks, dns_exceptions = dns.domains()
+    return web_blocks | dns_blocks, web_exceptions | dns_exceptions
 
 
 def is_blocked_by_adguard(domain, blocks, exceptions, use_parent):
@@ -173,22 +223,9 @@ def main():
         sys.exit(f"missing {antiad_path}")
 
     # --- parse AdGuard filters ------------------------------------------------
-    all_blocks = set()
-    all_exceptions = set()
-    for fid, fname in ADGUARD_FILTERS:
-        path = os.path.join(args.lists_dir, f"adguard_{fid}.txt")
-        if not os.path.isfile(path):
-            sys.exit(f"missing {path} (is the workflow up to date?)")
-        blocks, exceptions = load_adguard_filter(path)
-        all_blocks |= blocks
-        all_exceptions |= exceptions
-        print(f"  [{fid:>3}] {fname:<34} blocks={len(blocks):>7} exceptions={len(exceptions):>5}")
-        if not blocks:
-            sys.exit(f"ERROR: filter {fid} ({fname}) parsed to 0 block rules - "
-                     "check the download before publishing")
-
+    all_blocks, all_exceptions = load_adguard_filters(args.lists_dir)
     use_parent = not args.no_parent
-    print(f"coverage: {len(all_blocks)} domains, {len(all_exceptions)} whole-domain exceptions, "
+    print(f"coverage: {len(all_blocks)} domains, {len(all_exceptions)} exception hosts, "
           f"parent-domain cover={'on' if use_parent else 'off'}")
 
     # --- parse anti-AD ---------------------------------------------------------
