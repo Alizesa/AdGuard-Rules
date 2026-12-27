@@ -4,7 +4,7 @@
 ! TimeUpdated: 2026-12-25T23:05:56+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 4341
+! Total lines: 4337
 
 @@||ad.azure.com^
 @@||ads.finance^
@@ -605,7 +605,6 @@
 ||analytics.designspiration.com^
 ||analytics.deutscher-apotheker-verlag.de^
 ||analytics.disney.go.com^
-||analytics.disneyplus.com^
 ||analytics.edgekey.net^
 ||analytics.eikko.ai^
 ||analytics.eip.telegraph.co.uk^
@@ -647,7 +646,6 @@
 ||analytics.nike.com^
 ||analytics.okazii.ro^
 ||analytics.org.coveo.com^
-||analytics.pgncs.notion.so^
 ||analytics.pinterest.com^
 ||analytics.plex.tv^
 ||analytics.pollardwater.com^
@@ -2208,7 +2206,6 @@
 ||dev-deeplink.bigrichstore.com^
 ||dev-push.m.youku.com^
 ||dev.email-signify.cjm.adobe.com^
-||devgottia.github.io^
 ||dew9ckzjyt2gn.cloudfront.net^
 ||df.tanx.com^
 ||df6pt2obl092n.cloudfront.net^
@@ -3220,7 +3217,6 @@
 ||mf.atm.youku.com^
 ||miaowu.baidu.com^
 ||mibook-10006092.cos.myqcloud.com^
-||mihoutao1868.github.io^
 ||mikelperaia.openapp.link^
 ||mimg.126.net^
 ||miniapp.bilibili.com^

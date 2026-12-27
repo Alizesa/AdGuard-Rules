@@ -4,7 +4,7 @@
 ! TimeUpdated: 2026-12-25T23:05:56+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 5199
+! Total lines: 5148
 
 ||000dn.com^
 ||00oo00.com^
@@ -187,7 +187,6 @@
 ||91wan.com^
 ||937785.com^
 ||93ta.cn^
-||94ab.com^
 ||9693.pandasuite.io^
 ||9700hg.com^
 ||9735476.sender.skyscanner.net^
@@ -302,7 +301,6 @@
 ||ad1.udn.com^
 ||ad2.udn.com^
 ||ad2.yam.com^
-||ad3.udn.com^
 ||ad4.mail.ru^
 ||ad4.udn.com^
 ||ad4989.co.kr^
@@ -481,11 +479,8 @@
 ||adups.cn^
 ||adutp.com^
 ||aduu.cn^
-||advert-api-sandbox.wb.ru^
 ||advert-api-sandbox.wildberries.ru^
-||advert-api.wb.ru^
 ||advert-api.wildberries.ru^
-||advert-media-api.wb.ru^
 ||advert-media-api.wildberries.ru^
 ||advert.lx.netease.com^
 ||advert.mting.info^
@@ -697,8 +692,6 @@
 ||applogapi.autohome.com.cn^
 ||applogios.uc.cn^
 ||applvn.com^
-||appmetrica.yandex.ru^
-||appmetrica.yango.com^
 ||apppush-sh5.xiaohongshu.com^
 ||apppv.zol.com.cn^
 ||apress.efscle.com^
@@ -731,7 +724,6 @@
 ||assets.210189.com^
 ||astarsbuilding.com^
 ||aswpsdkus.com^
-||at-ecomm.levi.com^
 ||at.pagesjaunes.fr^
 ||atanx2.alicdn.com^
 ||atas.io^
@@ -1319,7 +1311,6 @@
 ||contador.biobiochile.cl^
 ||content-square.net^
 ||content.blackboard.com^
-||content.pollardwater.com^
 ||content.s8bbs.com^
 ||content.tab.com.au^
 ||content22.bmo.com^
@@ -1362,7 +1353,6 @@
 ||counter.ksosoft.com^
 ||counter.people.cn^
 ||counter.smotrim.ru^
-||counter.yandex.ru^
 ||counter.yesky.com^
 ||counter247.live^
 ||counters.libertaddigital.com^
@@ -1570,13 +1560,13 @@
 ||dingge.cc^
 ||dipan.com^
 ||directavenue.tech^
+||directprimal.com^
 ||discover2.secureforms.mcafee.com^
 ||dispatcher.camera360.com^
 ||distf.kankan.com^
 ||distiller.kano.link^
 ||dl-qa.nonton.99array.com^
 ||dl-vip.pcfaster.baidu.co.th^
-||dl.1003b.56a.com^
 ||dl.grip.events^
 ||dl.uu.cc^
 ||dlads.cn^
@@ -1618,11 +1608,8 @@
 ||doubleclick.cn^
 ||doublestat.info^
 ||doupuer.com^
-||down.qqfarmer.com.cn^
-||down10d.zol.com.cn^
 ||downali.game.uc.cn^
 ||download.changhong.upgrade2.huan.tv^
-||download.haozip.com^
 ||download.kbcard.com^
 ||download.mediaget.com^
 ||downloada.dewmobile.net^
@@ -1640,7 +1627,6 @@
 ||dspmnt.autohome.com.cn^
 ||dspmy.ge95.com^
 ||dspx.tv^
-||dt.dbankcloud.ru^
 ||dtag.breadfinancial.com^
 ||dtestpromo.fiat.it^
 ||dtxngr.com^
@@ -1681,7 +1667,6 @@
 ||e.weather.com.cn^
 ||e.xikdn.com^
 ||e035.pandasuite.io^
-||e10.verticurl.com^
 ||e1e.io^
 ||e246.pandasuite.io^
 ||e403.pandasuite.io^
@@ -1862,7 +1847,6 @@
 ||exitachieve.myre.io^
 ||exorigos.com^
 ||exp.3g.ifeng.com^
-||exp.notion.so^
 ||experience.aifsabroad.com^
 ||exprealty377.myre.io^
 ||exr-mms.expertreviews.co.uk^
@@ -2087,7 +2071,6 @@
 ||go.germany.innovatedating.com^
 ||go.hongkong.innovatedating.com^
 ||go.indo.innovatedating.com^
-||go.info.verticurl.com^
 ||go.iran.innovatedating.com^
 ||go.israel.innovatedating.com^
 ||go.italy.innovatedating.com^
@@ -2149,7 +2132,6 @@
 ||googletraveladservices.com^
 ||gorgon.youdao.com^
 ||goto.sogou.com^
-||goto.stnts.com^
 ||gou.wps.cn^
 ||gouwubang.com^
 ||gpplus-app.hotdoc.com.au^
@@ -2492,7 +2474,6 @@
 ||jb.4hw.com.cn^
 ||jb.mnkan.com^
 ||jcmonitor.xcar.com.cn^
-||jd-forever.com^
 ||jebe.renren.com^
 ||jeeng.com^
 ||jf.10010.com^
@@ -2562,7 +2543,6 @@
 ||kalstats.kaltura.com^
 ||kameleoon.eu^
 ||kaminari.click^
-||kavyasourcing.com^
 ||kb-render.alicdn.com^
 ||kd06.com^
 ||keet1liod.com^
@@ -2616,7 +2596,6 @@
 ||l.web.huya.com^
 ||l.whizzl.com^
 ||l.ykimg.com^
-||labs.verticurl.com^
 ||lack4skip.com^
 ||laferia.cr^
 ||lan.landing.ni.com^
@@ -2835,7 +2814,6 @@
 ||logger.co.kr^
 ||logger.omio.com^
 ||logger.qingting.fm^
-||logger.qmai.cn^
 ||logger.treexml.baofeng.com^
 ||logger.uol.com.br^
 ||logger007.cam4.com^
@@ -2949,7 +2927,6 @@
 ||marketing.taskus.com^
 ||marketing1.yealink.com^
 ||marketperf.com^
-||marketplace-sentry.wb.ru^
 ||marketreports.autovistagroup.com^
 ||marty.zappos.com^
 ||marvelmetrix.com^
@@ -2971,7 +2948,6 @@
 ||mazarine-ap.com^
 ||mbaobao.com^
 ||mbmgivexdvpajr.com^
-||mc.yandex.net^
 ||mcangelus.com^
 ||mcc-tags.cisco.com^
 ||mcfg.sandai.net^
@@ -3008,8 +2984,6 @@
 ||metricsdirect.com^
 ||metricsishare.rediff.com^
 ||metrik.freitag.de^
-||metrika.yandex.com^
-||metrika.yandex.net^
 ||metrika.yandex.ru^
 ||mf01.zybang.com^
 ||mf02.zybang.com^
@@ -3178,7 +3152,6 @@
 ||neck6bake.com^
 ||neon.click^
 ||nerohut.com^
-||nerve.untergrund.net^
 ||net.24-ads.com^
 ||net.haier.com^
 ||netaffiliation.com^
@@ -3455,7 +3428,6 @@
 ||pl.connatix.com^
 ||pl.cp12.wasu.tv^
 ||pl.cp31.ott.cibntv.net^
-||plain-wnam-prod-public.komododecks.com^
 ||platform.linkedin.com^
 ||platform.loyaltylion.com^
 ||platformsolutions.shutterstock.com^
@@ -3813,7 +3785,6 @@
 ||sail-personalize.com^
 ||saitef.cn^
 ||salamantex.com^
-||sales-frontier.com^
 ||sales.pandasuite.io^
 ||same.jrj.com.cn^
 ||same01.jrj.com.cn^
@@ -3864,18 +3835,10 @@
 ||segapi.whop.com^
 ||sensors.umetrip.com.cn^
 ||sentry-monitor-new.zdmimg.com^
-||sentry.d.mi.com^
 ||sentry.d.xiaomi.net^
-||sentry.mindbox.ru^
-||sentry.ozon.ru^
-||sentry.rustore.ru^
-||sentry.viqeo.tv^
-||sentry.wb.ru^
-||sentry.x5.ru^
 ||senzapudore.it^
 ||serv.letudiant.fr^
 ||serv1swork.com^
-||server.toeicswt.co.kr^
 ||service.ad.adesk.com^
 ||service.changhong.upgrade2.huan.tv^
 ||service.just.nl^
@@ -3960,7 +3923,6 @@
 ||smetrics.bcbsks.com^
 ||smetrics.beaumontenterprise.com^
 ||smetrics.bloombergtax.com^
-||smetrics.bnymellon.com^
 ||smetrics.calwater.com^
 ||smetrics.care.com^
 ||smetrics.cdiscount.com^
@@ -3995,7 +3957,6 @@
 ||smetrics.renesas.com^
 ||smetrics.rent.mercedes-benz.se^
 ||smetrics.riteaid.com^
-||smetrics.seat.no^
 ||smetrics.seawheeze.com^
 ||smetrics.sfchronicle.com^
 ||smetrics.tacobell.com^
@@ -4099,7 +4060,6 @@
 ||stan.xing.com^
 ||stape.io^
 ||star8.net^
-||starcountry.net^
 ||starget.intel.co.jp^
 ||starget.intel.co.kr^
 ||starget.intel.com^
@@ -4244,10 +4204,8 @@
 ||stats.craftybase.com^
 ||stats.creativinn.com^
 ||stats.cryptmail.io^
-||stats.dahlmessenger.com^
 ||stats.davidickedelivery.com^
 ||stats.deloitte.com^
-||stats.dev.telega.info^
 ||stats.developingperspective.com^
 ||stats.devenet.eu^
 ||stats.devenet.info^
@@ -4348,7 +4306,6 @@
 ||stats.tdameritrade.com^
 ||stats.tedserbinski.com^
 ||stats.teledyski.info^
-||stats.telega.info^
 ||stats.terre-compagne.fr^
 ||stats.textprotocol.org^
 ||stats.tfl.gov.uk^
@@ -4490,10 +4447,10 @@
 ||talkinggame.com^
 ||talkingnews.net^
 ||tamedia.com.tw^
+||tangchaohes.cn^
 ||tank3pull.com^
 ||tansuotv.com^
 ||tao.barstoolsports.com^
-||tapestryoftruth.com^
 ||tapi.kaufda.de^
 ||target.ads.jihuoniao.com^
 ||target.my.com^
@@ -4552,7 +4509,6 @@
 ||theardent.group^
 ||thefatherofsalmon.com^
 ||thefontzone.com^
-||theholidayroads.com^
 ||theme.echovisuals.com^
 ||theroot.black.news^
 ||thesource.black.news^
@@ -4575,7 +4531,6 @@
 ||tidy.intel.la^
 ||tiexing.com^
 ||tilanalytics.timesinternet.in^
-||tillertag-a.akamaihd.net^
 ||tilt.bankofamerica.com^
 ||time.aktion-mensch.de^
 ||timelog.moviebox.baofeng.com^
@@ -4657,7 +4612,6 @@
 ||tracelog-debug.qquanquan.com^
 ||tracelog-debug.yunxish.com^
 ||traces.youdo.com^
-||tracing-http.megamarket.tech^
 ||track-visit.monday.com^
 ||track.58.com^
 ||track.adxwork.com^
@@ -4715,7 +4669,6 @@
 ||trk.en-cz.business.westernunion.com^
 ||trk.gazpasserelle.engie.fr^
 ||trk.info.shutterstock.com^
-||trk.info.verticurl.com^
 ||trk.lookbook.westernunion.com^
 ||trk.mail.ru^
 ||trk.mk.westernunion.com^
@@ -4811,7 +4764,6 @@
 ||union.6.cn^
 ||union.dangdang.com^
 ||union.ijinshan.com^
-||union.macoms.la^
 ||union.mi.com^
 ||union.sogou.com^
 ||union.youdao.com^
@@ -5009,7 +4961,6 @@
 ||webterren.com^
 ||webtoons.naver.com^
 ||webtrendslive.com^
-||webvisor.org^
 ||webxmr.com^
 ||wedolook.com^
 ||weidianyuedu.com^
@@ -5031,7 +4982,6 @@
 ||widgets.recruitology.com^
 ||wild0army.com^
 ||winbaicai.com^
-||windriversfiles.imeitools.com^
 ||wisepops.com^
 ||wivo2gaza.com^
 ||wjxcdn.com^
@@ -5182,7 +5132,6 @@
 ||zanox.com.cn^
 ||zarget.com^
 ||zbz.m.qxs.la^
-||ze5.com^
 ||zergnet.com^
 ||zhangyumo.top^
 ||zhangyuyidong.cn^
