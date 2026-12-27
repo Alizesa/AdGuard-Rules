@@ -4,19 +4,20 @@
 
 ## 订阅地址（在 AdGuard App 中添加自定义过滤器时填写）
 
-**首选（GitHub Pages，更新即时，国内访问一般可用）：**
+**主订阅与细化订阅二选一。** 想完整覆盖，添加下面的主订阅 `antiad-deduped.txt`；
+想减少加载量，改用下文的「细化订阅」。同一文件的 Pages 和 raw 地址只需添加一个。
+
+**首选（GitHub Pages）：**
 
 ```
 https://alizesa.github.io/AdGuard-Rules/antiad-deduped.txt
 ```
 
-**备用（GitHub raw，永远实时）：**
+**备用（GitHub raw）：**
 
 ```
 https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/antiad-deduped.txt
 ```
-
-细化订阅（`refined/core.txt` 等）同样有 Pages 与 raw 两种地址，见下文「细化订阅」。
 
 > GitHub Pages 由 workflow 在每次更新后**自动部署**，CDN 约 10 分钟内自动刷新，
 > 无需手动操作。
@@ -25,7 +26,7 @@ https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/antiad-deduped.txt
 > 分支 URL 的 purge 刷新不可靠，更新后可能长时间停留在旧内容。
 
 > 在 AdGuard App 里：请先**停用**原始的 `anti-ad.net/adguard.txt`（或 easylist）订阅，
-> 改为订阅上面这个生成列表，避免重复叠加。
+> 再添加主订阅或选定的细化订阅，避免重复叠加。
 
 ## 这是什么
 
@@ -39,8 +40,8 @@ https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/antiad-deduped.txt
 1. 拉取最新 `https://anti-ad.net/adguard.txt`（anti-AD 的 AdGuard 专用版本）；
 2. 拉取 7 个 AdGuard 官方优化过滤器 + AdGuard DNS 过滤器（与 App 内启用集保持一致）；
 3. 保守去重，生成 `antiad-deduped.txt`；
-4. 把去重后的规则拆成 3 个细化订阅（`refined/*.txt`，见下文「细化订阅」），
-   并维护首见状态 `first-seen.json`；
+4. 把主订阅拆成 **4 个细化订阅**：`core`、`longtail-new`、`longtail-warm` 和
+   `longtail-cold`，写入 `refined/`，并维护首见状态 `first-seen.json`；
 5. 有变化时自动提交回本仓库并部署到 GitHub Pages。
 
 去重后列表从 ~104,000 条降到 ~27,000 条，下载 / 编译 / 内存占用明显减小。
@@ -123,24 +124,23 @@ anti-AD 是多年积累的列表，其中一部分域名早已失效（NXDOMAIN�
 
 ## 细化订阅（可选，按需加载）
 
-原订阅不变。另有一组细化订阅，把去重后的规则拆开按需订——大部分规则
-在单台设备上从未命中，却全部被加载，拆开可以减少 AdGuard 的内存与
-编译负担。拆分是无重叠、全覆盖的：四个细化文件合并后与原订阅**逐条
-一致**（父域名合并默认关闭）。
+推荐先订 **3 份：`core` + `longtail-new` + `longtail-warm`**。如果仍有广告漏拦，
+再加第 4 份 `longtail-cold`。默认不合并父域名，4 份规则互不重叠，合起来与主订阅的
+规则完全一致。已经订了主订阅就不需要再添加细化订阅。
 
-| 订阅 | 内容 | 约条数 |
-| --- | --- | --- |
-| [core](https://alizesa.github.io/AdGuard-Rules/refined/core.txt) | 能认出归属的规则：广告 SDK、归因、统计追踪、网站广告子域名、大厂子域名、CDN 托管，及 @@ 例外 | 4,300 |
-| [longtail-new](https://alizesa.github.io/AdGuard-Rules/refined/longtail-new.txt) | 首见日期晚于 bootstrap（2026-08-12）的未知归属域名，大概率是新增投放；单调分层，不会随年龄掉出 | 2,200 |
-| [longtail-warm](https://alizesa.github.io/AdGuard-Rules/refined/longtail-warm.txt) | 老长尾里带正向信号的域名：同一根下 ≥5 条、根或品牌在 core 出现过、域名含广告/追踪词、或被 OISD small / HaGeZi multi 覆盖 | 5,200 |
-| [longtail-cold](https://alizesa.github.io/AdGuard-Rules/refined/longtail-cold.txt) | 其余没有任何信号的老长尾 | 15,100 |
+| 细化订阅 | 内容 | 示例条数 |
+| --- | --- | ---: |
+| [core](https://alizesa.github.io/AdGuard-Rules/refined/core.txt) | 可识别归属的域名（广告 SDK、归因、统计追踪、网站广告子域名、大厂子域名、CDN 托管等），以及 `@@` 例外、通配符等其他规则 | 4,375 |
+| [longtail-new](https://alizesa.github.io/AdGuard-Rules/refined/longtail-new.txt) | 首见日期晚于基准日（本仓库为 2026-08-12）的未知归属域名 | 2,469 |
+| [longtail-warm](https://alizesa.github.io/AdGuard-Rules/refined/longtail-warm.txt) | 其余未知归属域名中，符合任一条件的域名：同一根域名下 ≥5 条、根域名或品牌在 `core` 中出现、含广告或追踪关键词、被 OISD small 或 HaGeZi multi 覆盖 | 5,205 |
+| [longtail-cold](https://alizesa.github.io/AdGuard-Rules/refined/longtail-cold.txt) | 不属于以上 3 份的其余域名 | 15,147 |
 
-推荐的最小组合是 **core + longtail-new + longtail-warm**（约 1.17 万条，
-比原订阅少约 56%）；有广告漏出再补订 longtail-cold。四个全订等于原订阅。
+示例取自 2026-12-25 的仓库版本 `63f626c`：推荐的 3 份共 12,049 条，
+比主订阅的 27,196 条少约 56%。实际条数随构建变化，以各文件头的 `! Total lines` 为准。
 
 ### 订阅地址（在 AdGuard App 中添加自定义过滤器时填写）
 
-**首选（GitHub Pages，更新即时，国内访问一般可用）：**
+**首选（GitHub Pages）：**
 
 core：
 
@@ -166,7 +166,7 @@ longtail-cold：
 https://alizesa.github.io/AdGuard-Rules/refined/longtail-cold.txt
 ```
 
-**备用（GitHub raw，永远实时）：**
+**备用（GitHub raw）：**
 
 core：
 
@@ -192,31 +192,24 @@ longtail-cold：
 https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/refined/longtail-cold.txt
 ```
 
-> 在 AdGuard App 里：细化订阅与原订阅**二选一**——不要同时订阅原订阅和细化订阅，
-> 否则规则会重复叠加。推荐先只订 core + longtail-new + longtail-warm，有广告漏出再补订 longtail-cold。
+### 分层说明
 
-说明：
-
-- 分类靠词典加启发式（`scripts/classify.py`）。加入 AdGuard DNS 过滤器
-  作为去重基准后，原本占比最大的廉价 TLD（.site/.online/.space/.website）
-  几乎全部被覆盖，因此取消了 cheap-tld 桶；剩余长尾按首见日期分成 new / legacy，
-  再把 legacy 按确定性信号拆成 warm / cold（信号不依赖 AdGuard 日志，
-  每天自动重算，不会漂移）。
+- `scripts/classify.py` 用词典和启发式规则识别域名归属。未知归属域名先按首见日期
+  分出 `longtail-new`，其余再按上表条件分入 `longtail-warm` 或 `longtail-cold`。
+  每次构建重新分类，不依赖个人 AdGuard 日志。
 - `first-seen.json` 只记录当前主订阅中的普通拦截域名。首见日期指本次**连续出现**
   的起始日（UTC）：持续在列就保留原日期，移出即删除，重新出现则从当天算起。
   首见日期晚于基准日的未知归属域名进入 `longtail-new`，不会随时间推移自动退出。
-- 默认**不做父域名合并**，细化文件是原订阅的精确拆分。需要更紧凑时
+- 默认**不做父域名合并**，细化文件是主订阅的精确拆分。需要更紧凑时
   可手动加 `--merge-threshold 5`：只合并分类为 sdk/tracking 的根域名下
   ≥5 条子域名规则（未知归属、大厂、CDN、归因根域名一律不合并），
-  这时细化版覆盖会略宽于原订阅。当前列表中符合条件的根只有
-  `tanx.com`、`alimama.com` 等少数几个。
+  这时细化版覆盖会略宽于主订阅。
 
-## 补充订阅（supplement，core + new 的缺口补丁）
+## 补充订阅（手工维护，可选）
 
-`supplement.txt` 是作者 AdGuard 活动日志中命中的 legacy 规则的手工补充，
-由 Muse 按需维护；现在 legacy 已拆成 `longtail-warm`（自动覆盖了首版日志
-命中的 4 条）和 `longtail-cold`，推荐直接订 core + new + warm，supplement
-仅在 warm 仍有漏拦时作为额外补丁使用。
+`supplement.txt` 是为只订 `core` 和 `longtail-new` 的用户准备的补丁，
+**不属于自动生成的 4 个细化订阅**。在上述示例版本中，补丁的 4 条规则均已包含在
+`longtail-warm` 中，使用推荐组合无需另订。
 
 订阅地址：
 
@@ -226,12 +219,10 @@ https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/supplement.txt
 
 说明：
 
-- 本文件**不包含**作者手动添加的严格规则（那些只留在作者自己的
-  AdGuard 里）；内容全部来自原订阅的 legacy 分档，是其子集。
-- 首版 4 条（2026-12-25 约 12 小时日志中命中的 legacy 规则）；
-  这 4 条现在都已落入 `longtail-warm`。维护方式：作者需要时把 AdGuard
-  日志发给 Muse，Muse 从日志中提取新的 cold 命中并入、长期未命中的提出
-  移除，不改动任何代码与流水线。
+- 首版取自作者 2026-12-25 约 12 小时的 AdGuard 活动日志，只收录主订阅中实际
+  命中的旧长尾规则，**不包含**作者自行添加的严格规则。
+- 作者按需把日志交给 Muse，补入新的 `longtail-cold` 命中并评估移除长期未命中的
+  规则，不改动代码与流水线。
 - 缺口大小取决于个人使用习惯，本文件按作者设备命中情况维护，
   其他人参考意义有限。
 
