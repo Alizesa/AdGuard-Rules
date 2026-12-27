@@ -126,6 +126,92 @@ class SubscriptionTests(unittest.TestCase):
             resolve.assert_not_called()
         self.assertEqual(self.dead.read_bytes(), before)
 
+    def test_resolver_outage_aborts_before_next_pass_or_state_write(self):
+        self.output.write_text("".join(f"||d{i}.example^\n" for i in range(10)), encoding="utf-8")
+        before = b'{"updated":"2026-01-04","domains":{"d0.example":2,"d1.example":1}}\n'
+        candidates = {f"d{i}.example" for i in range(4)}
+        for index, (name, failed_url) in enumerate(prune_dead.RESOLVERS):
+            for failure in (None, 2, 5):  # timeout, SERVFAIL, REFUSED
+                with self.subTest(resolver=name, failure=failure):
+                    self.dead.write_bytes(before)
+
+                    def answer(url, domain):
+                        if url == failed_url:
+                            return failure
+                        return 3 if domain in candidates else 0
+
+                    with patch.object(prune_dead, "doh_status", side_effect=answer) as resolve:
+                        with self.assertRaisesRegex(SystemExit, f"ABORT.*{name}"):
+                            self.scan()
+                    self.assertEqual(self.dead.read_bytes(), before)
+                    queried = {call.args[0] for call in resolve.call_args_list}
+                    self.assertEqual(queried, {url for _, url in prune_dead.RESOLVERS[:index + 1]})
+
+    def test_last_resolver_error_ratio_uses_remaining_candidates(self):
+        self.output.write_text("".join(f"||d{i}.example^\n" for i in range(15)), encoding="utf-8")
+        google, cloudflare, alidns = [url for _, url in prune_dead.RESOLVERS]
+
+        def answer(url, domain):
+            if url == google:
+                return 3 if domain in {f"d{i}.example" for i in range(5)} else 0
+            if url == cloudflare and domain == "d4.example":
+                return 0
+            if url == alidns and domain == "d0.example":
+                return None  # 1/4 > 20%, even though 1/5 and 1/15 are not.
+            return 3
+
+        with patch.object(prune_dead, "doh_status", side_effect=answer):
+            with self.assertRaisesRegex(SystemExit, "ABORT.*alidns"):
+                self.scan()
+        self.assertFalse(self.dead.exists())
+
+    def test_exact_thresholds_allow_progress_without_false_revival(self):
+        self.output.write_text("".join(f"||d{i}.example^\n" for i in range(15)), encoding="utf-8")
+        self.dead.write_text('{"domains":{"d0.example":2,"d1.example":1,"d5.example":2}}',
+                             encoding="utf-8")
+        google, cloudflare, alidns = [url for _, url in prune_dead.RESOLVERS]
+        candidates = {f"d{i}.example" for i in range(6)}
+
+        def answer(url, domain):
+            if url == google:
+                return 3 if domain in candidates else 0  # exactly 40% NXDOMAIN
+            if url == cloudflare and domain == "d5.example":
+                return 0  # genuine revival
+            if url == alidns and domain == "d0.example":
+                return 2  # exactly 20% errors, not evidence of revival
+            return 3
+
+        with patch.object(prune_dead, "doh_status", side_effect=answer):
+            state = self.scan()
+        self.assertEqual(state["domains"]["d1.example"], 2)
+        self.assertEqual(state["domains"].get("d0.example", 0), 0)
+        self.assertEqual(set(state["revived"]), {"d5.example"})
+
+    def test_first_pass_excess_nxdomain_still_aborts(self):
+        self.output.write_text("||d.example^\n", encoding="utf-8")
+        with patch.object(prune_dead, "doh_status", return_value=3) as resolve:
+            with self.assertRaisesRegex(SystemExit, "ABORT.*google"):
+                self.scan()
+            resolve.assert_called_once()
+        self.assertFalse(self.dead.exists())
+
+    def test_invalid_dns_status_is_an_error_not_a_valid_answer(self):
+        answers = dict(enumerate([0, 3, None, 2, 5, "0", "3", False, 3.0]))
+        with patch.object(prune_dead, "doh_status", side_effect=lambda url, d: answers[d]):
+            nx, errors = prune_dead.scan(list(answers), "unused")
+        self.assertEqual(nx, {1})
+        self.assertEqual(errors, 7)
+
+    def test_failed_state_write_keeps_previous_scan(self):
+        self.output.write_text("||live.example^\n", encoding="utf-8")
+        before = b'{"domains":{"live.example":1}}\n'
+        self.dead.write_bytes(before)
+        with patch.object(prune_dead, "doh_status", return_value=0), \
+                patch.object(prune_dead.json, "dump", side_effect=OSError("interrupted")):
+            with self.assertRaises(OSError):
+                self.scan()
+        self.assertEqual(self.dead.read_bytes(), before)
+
     def test_bad_source_count_cannot_replace_last_good_output(self):
         self.write_source(["||good.example^"])
         self.build()

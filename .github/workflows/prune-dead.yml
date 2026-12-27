@@ -18,7 +18,7 @@ concurrency:
 jobs:
   prune:
     runs-on: ubuntu-latest
-    # 61k domains, first pass single-resolver, candidates cross-checked on
+    # First pass single-resolver, candidates cross-checked on
     # two more. Usually well under 30 minutes; headroom for slow resolvers.
     timeout-minutes: 60
     steps:
@@ -28,8 +28,12 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Run offline regression tests
+        run: python -m unittest discover -v
+
       - name: Scan for dead domains
         run: |
+          set -e
           python scripts/prune_dead.py
           echo "--- state ---"
           python -c "import json; d=json.load(open('dead-domains.json'))['domains']; print('tracked:', len(d), 'confirmed dead:', sum(1 for s in d.values() if s >= 2))"

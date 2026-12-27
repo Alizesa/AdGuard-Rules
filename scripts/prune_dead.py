@@ -23,9 +23,9 @@ dedupe.py excludes domains with streak >= 2. These domains are added back
 to the scan, not to the published list. If one resolves again, its streak
 resets to 0 and the rule returns; "revived" records the date for 30 days.
 
-Safety guards: if the first-pass NXDOMAIN ratio exceeds 40% or the error
-ratio exceeds 20%, the scan aborts without touching state - that pattern
-means a resolver/network outage, not a mass extinction of ad domains.
+Safety guards: abort without touching state if the first-pass NXDOMAIN
+ratio exceeds 40% or any resolver fails on more than 20% of its own
+queries. Isolated failures break a streak but do not prove revival.
 
 Usage:
     python scripts/prune_dead.py [--list antiad-deduped.txt]
@@ -41,6 +41,11 @@ import re
 import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+
+if __package__:
+    from . import list_io
+else:
+    import list_io
 
 RESOLVERS = [
     ("google", "https://dns.google/resolve?name={}&type=A"),
@@ -70,13 +75,45 @@ def doh_status(url_template, domain):
     return None
 
 
-def scan(domains, url_template, workers=50):
-    """Return (nxdomain_set, error_count) for one resolver."""
+def scan(domains, url_template, workers=50, *, failed_domains=None):
+    """Return (NXDOMAIN set, error count), optionally recording inconclusive domains."""
+    nxdomain = set()
+    errors = 0
     with ThreadPoolExecutor(max_workers=workers) as ex:
-        statuses = list(ex.map(lambda d: doh_status(url_template, d), domains))
-    nxdomain = {d for d, s in zip(domains, statuses) if s == 3}
-    errors = sum(1 for s in statuses if s is None)
+        statuses = ex.map(lambda d: doh_status(url_template, d), domains)
+        for domain, status in zip(domains, statuses):
+            # Only integer NOERROR (including NODATA) and NXDOMAIN are conclusive.
+            if type(status) is not int or status not in (0, 3):
+                errors += 1
+                if failed_domains is not None:
+                    failed_domains.add(domain)
+            elif status == 3:
+                nxdomain.add(domain)
     return nxdomain, errors
+
+
+def confirm_nxdomain(domains):
+    """Cross-check only remaining candidates; validate each pass before continuing."""
+    candidates = domains
+    failed = set()
+    for number, (name, url) in enumerate(RESOLVERS, 1):
+        if not candidates:
+            break
+        queried = len(candidates)
+        nx, errors = scan(sorted(candidates), url, failed_domains=failed)
+        nx_ratio = len(nx) / queried
+        err_ratio = errors / queried
+        print(f"pass {number} ({name}): {len(nx)}/{queried} NXDOMAIN ({nx_ratio:.1%}), "
+              f"{errors} errors ({err_ratio:.1%})")
+        if err_ratio > MAX_ERROR_RATIO:
+            sys.exit(f"ABORT: {name} error rate {errors}/{queried} exceeds "
+                     f"{MAX_ERROR_RATIO:.0%}; state left untouched")
+        # Later resolvers see only NXDOMAIN candidates, so even 100% is normal.
+        if number == 1 and nx_ratio > MAX_NXDOMAIN_RATIO:
+            sys.exit(f"ABORT: {name} NXDOMAIN rate {len(nx)}/{queried} exceeds "
+                     f"{MAX_NXDOMAIN_RATIO:.0%}; state left untouched")
+        candidates = nx
+    return candidates, failed
 
 
 def main():
@@ -112,47 +149,29 @@ def main():
 
     # The input is already pruned. Absence from it is not evidence of revival.
     previously_dead = {d for d, streak in old.items() if streak >= CONFIRM_STREAK}
-    domains = sorted(domains | previously_dead)
+    domains.update(previously_dead)
     if args.limit is not None:
-        domains = domains[:args.limit]
+        domains = sorted(domains)[:args.limit]
         print("Read-only sample (--limit): state will not be updated")
     print(f"scanning {len(domains)} domains")
 
-    # Pass 1: Google only. Only its NXDOMAINs need cross-checking; anything
-    # that resolves there is kept regardless of the other resolvers.
-    candidates, errors = scan(domains, RESOLVERS[0][1])
-    nx_ratio = len(candidates) / len(domains)
-    err_ratio = errors / len(domains)
-    print(f"pass 1 (google): {len(candidates)} NXDOMAIN ({nx_ratio:.1%}), "
-          f"{errors} errors ({err_ratio:.1%})")
-    if nx_ratio > MAX_NXDOMAIN_RATIO or err_ratio > MAX_ERROR_RATIO:
-        sys.exit("ABORT: ratios look like a resolver/network outage, "
-                 "state left untouched")
-
-    # Pass 2: candidates must be NXDOMAIN on every other resolver too.
-    confirmed_this_scan = set(candidates)
-    for name, url in RESOLVERS[1:]:
-        nx, err = scan(sorted(confirmed_this_scan), url)
-        print(f"pass 2 ({name}): {len(nx)}/{len(confirmed_this_scan)} "
-              f"still NXDOMAIN, {err} errors")
-        confirmed_this_scan = nx
+    confirmed_this_scan, failed = confirm_nxdomain(domains)
     print(f"NXDOMAIN on all resolvers this scan: {len(confirmed_this_scan)}")
     if args.limit is not None:
         # Even an oversized sample is not a scheduled observation.
         return
 
     # Update streaks: confirmed domains gain one, everything else resets.
-    # Domains that were confirmed dead (streak >= 2) but are not NXDOMAIN
-    # this scan get streak 0 (revived); their revival date is kept in the
-    # "revived" field for REVIVED_KEEP_DAYS for visibility.
+    # Reset on inconclusive answers too, but only record a revival on NOERROR.
     today = datetime.date.today()
     cutoff = (today - datetime.timedelta(days=REVIVED_KEEP_DAYS)).isoformat()
     # drop expired revived entries before adding new ones
     revived_since = {d: day for d, day in old_revived.items() if day >= cutoff}
     new = {d: old.get(d, 0) + 1 for d in confirmed_this_scan}
-    revived = previously_dead.intersection(domains) - confirmed_this_scan
+    reset = previously_dead - confirmed_this_scan
+    new.update((d, 0) for d in reset)
+    revived = reset - failed
     for d in revived:
-        new[d] = 0
         revived_since.setdefault(d, today.isoformat())
     # a revived domain that is NXDOMAIN again later must not keep an old
     # revival date lying around
@@ -160,7 +179,7 @@ def main():
         if d in new and new[d] > 0:
             del revived_since[d]
     confirmed = {d for d, s in new.items() if s >= CONFIRM_STREAK}
-    print(f"streak>=1: {len(new)}, confirmed dead (streak>={CONFIRM_STREAK}): "
+    print(f"streak>=1: {len(confirmed_this_scan)}, confirmed dead (streak>={CONFIRM_STREAK}): "
           f"{len(confirmed)}, revived since last scan: {len(revived)}")
 
     state = {
@@ -169,7 +188,7 @@ def main():
     }
     if revived_since:
         state["revived"] = dict(sorted(revived_since.items()))
-    with open(args.state, "w", encoding="utf-8", newline="\n") as f:
+    with list_io.atomic_output(args.state) as f:
         json.dump(state, f, ensure_ascii=False, indent=1)
         f.write("\n")
     print(f"wrote {args.state}")
