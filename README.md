@@ -84,6 +84,8 @@ anti-AD 是多年积累的列表，其中一部分域名早已失效（NXDOMAIN�
 
 - 域名必须在 **Google、Cloudflare、AliDNS 三个解析器上同时返回
   NXDOMAIN**，且**连续两次周扫描**都如此，才会被剔除；
+- 每周同时扫描当前列表和 `dead-domains.json` 中已确认死亡的域名。
+  被裁剪的域名仍会复查，不会仅因从订阅中消失就被判为复活；
 - NODATA（域名存在但无地址记录）、SERVFAIL、超时一律保留，不剔除；
 - 状态保存在 `dead-domains.json`（域名 → 连续 NXDOMAIN 次数）；
   域名哪天恢复解析，次数清零为 0，规则随之回来；复活日期另记在

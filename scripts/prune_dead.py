@@ -19,9 +19,9 @@ State lives in dead-domains.json:
     {"updated": "2026-01-04", "domains": {"example.com": 2, ...},
      "revived": {"old.example": "2026-01-04", ...}}
 where the number is the consecutive all-resolver NXDOMAIN streak.
-dedupe.py excludes domains with streak >= 2. If a pruned domain ever
-resolves again, its streak resets to 0 on the next scan and the rule
-returns; the revival date is kept in "revived" for 30 days for visibility.
+dedupe.py excludes domains with streak >= 2. These domains are added back
+to the scan, not to the published list. If one resolves again, its streak
+resets to 0 and the rule returns; "revived" records the date for 30 days.
 
 Safety guards: if the first-pass NXDOMAIN ratio exceeds 40% or the error
 ratio exceeds 20%, the scan aborts without touching state - that pattern
@@ -88,21 +88,33 @@ def main():
     parser.add_argument("--limit", type=int, default=0,
                         help="scan only the first N domains (testing)")
     args = parser.parse_args()
+    if args.limit < 0:
+        parser.error("--limit must be non-negative")
 
     if not os.path.isfile(args.list):
         sys.exit(f"missing {args.list}")
 
-    domains = []
+    domains = set()
     with open(args.list, encoding="utf-8", errors="replace") as f:
         for raw in f:
             m = RE_BLOCK.match(raw.strip())
             if m:
-                domains.append(m.group(1).lower())
-    domains = sorted(set(domains))
-    if args.limit:
-        domains = domains[:args.limit]
+                domains.add(m.group(1).lower())
     if not domains:
         sys.exit("no ||domain^ rules found - refusing to scan an empty list")
+
+    data = {}
+    if os.path.isfile(args.state):
+        with open(args.state, encoding="utf-8") as f:
+            data = json.load(f)
+    old = data.get("domains", {})
+    old_revived = data.get("revived", {})
+
+    # The input is already pruned. Absence from it is not evidence of revival.
+    previously_dead = {d for d, streak in old.items() if streak >= CONFIRM_STREAK}
+    domains = sorted(domains | previously_dead)
+    if args.limit:
+        domains = domains[:args.limit]
     print(f"scanning {len(domains)} domains")
 
     # Pass 1: Google only. Only its NXDOMAINs need cross-checking; anything
@@ -129,19 +141,15 @@ def main():
     # Domains that were confirmed dead (streak >= 2) but are not NXDOMAIN
     # this scan get streak 0 (revived); their revival date is kept in the
     # "revived" field for REVIVED_KEEP_DAYS for visibility.
-    old = {}
-    old_revived = {}
-    if os.path.isfile(args.state):
-        with open(args.state, encoding="utf-8") as f:
-            data = json.load(f)
-            old = data.get("domains", {})
-            old_revived = data.get("revived", {})
     today = datetime.date.today()
     cutoff = (today - datetime.timedelta(days=REVIVED_KEEP_DAYS)).isoformat()
     # drop expired revived entries before adding new ones
     revived_since = {d: day for d, day in old_revived.items() if day >= cutoff}
     new = {d: old.get(d, 0) + 1 for d in confirmed_this_scan}
-    revived = {d for d, s in old.items() if s >= CONFIRM_STREAK} - confirmed_this_scan
+    if args.limit:
+        # Nothing outside the sample was checked; keep its previous streak.
+        new.update((d, old[d]) for d in set(old).difference(domains))
+    revived = previously_dead.intersection(domains) - confirmed_this_scan
     for d in revived:
         new[d] = 0
         revived_since.setdefault(d, today.isoformat())
