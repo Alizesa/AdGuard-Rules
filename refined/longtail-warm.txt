@@ -4,7 +4,7 @@
 ! TimeUpdated: 2026-12-25T23:05:56+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 5148
+! Total lines: 5154
 
 ||000dn.com^
 ||00oo00.com^
@@ -442,6 +442,7 @@
 ||ads5-normal-lf.zijieapi.com^
 ||ads5-normal-lq.zijieapi.com^
 ||ads5-normal.zijieapi.com^
+||ads8.com^
 ||ads80.com^
 ||adsapp.dahlmessenger.com^
 ||adsapp.stage.telega.info^
@@ -853,6 +854,7 @@
 ||bmly.impots.gouv.fr^
 ||bmp.ali213.net^
 ||bmp1.ali213.net^
+||bmst.pw^
 ||bnc-papago.naver.com^
 ||bnet.com^
 ||bnuni.com^
@@ -1017,6 +1019,7 @@
 ||careerconnect.epoise.com^
 ||carstat.bitauto.com^
 ||cart8draw.com^
+||cartstack.com^
 ||casee.cn^
 ||catalog.fjwhcbsh.com^
 ||cavy9soho.com^
@@ -1584,6 +1587,7 @@
 ||dmpprof.com^
 ||dmrtb.com^
 ||dmsz.win7sky.com^
+||dmxleo.com^
 ||dna.uol.com.br^
 ||dnews.alfaromeo.it^
 ||dnews.fiat.it^
@@ -3115,6 +3119,7 @@
 ||mtrace.ysp.cctv.cn^
 ||mtxsk.com^
 ||muni360.com^
+||mutinyhq.com^
 ||mx.eneba.com^
 ||mx.happ.social^
 ||mx.information.maileva.com^
@@ -3169,7 +3174,6 @@
 ||newvoice.chiq5.smart-tv.cn^
 ||nexage.com^
 ||nexstep.zdworks.com^
-||nexx360-static.io^
 ||nfwebminer.com^
 ||ng3.ads.warnerbros.com^
 ||ngads.go.com^
@@ -3291,7 +3295,6 @@
 ||p.imgur.gg^
 ||p.kjwx8.com^
 ||p.midbound.click^
-||p.midbound.net^
 ||p.minds.com^
 ||p.pagesjaunes.fr^
 ||p.skimresources.com^
@@ -3347,6 +3350,7 @@
 ||parking.godaddy.com^
 ||parse.ly^
 ||parser.houyi.baofeng.net^
+||particularaudience.com^
 ||partishion.com^
 ||path.qidian.com^
 ||path5wall.com^
@@ -3914,6 +3918,7 @@
 ||smaato.com^
 ||smad.ms.zhangyue.net^
 ||smartad.10010.com^
+||smartclip-services.com^
 ||smartiwheel.com^
 ||smartmetrics.co.uk^
 ||smartnews-ads.com^
@@ -4967,6 +4972,7 @@
 ||wenku-cms.bj.bcebos.com^
 ||wenxuemi6.com^
 ||wesiedu.com^
+||wewomedia.com^
 ||wh.ipaddress.com^
 ||whale3.io^
 ||whiteclick.biz^

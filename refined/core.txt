@@ -4,7 +4,7 @@
 ! TimeUpdated: 2026-12-25T23:05:56+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 4337
+! Total lines: 4341
 
 @@||ad.azure.com^
 @@||ads.finance^
@@ -3048,6 +3048,7 @@
 ||metrics.cosmeticsdesign-europe.com^
 ||metrics.cosmeticsdesign.com^
 ||metrics.ctv.ca^
+||metrics.cycleworld.com^
 ||metrics.dandh.ca^
 ||metrics.dcshoes.com^
 ||metrics.delta.com^
@@ -3072,6 +3073,7 @@
 ||metrics.flexerasoftware.com^
 ||metrics.fmdos.cl^
 ||metrics.foxnews.com^
+||metrics.fpl.com^
 ||metrics.gengraf.com^
 ||metrics.global.nba.com^
 ||metrics.gocloudmaps.com^
@@ -3184,6 +3186,7 @@
 ||metrics.tcs.com^
 ||metrics.teamviewer.cn^
 ||metrics.telegraph.co.uk^
+||metrics.tescobank.com^
 ||metrics.tgifridays.com^
 ||metrics.thedailybeast.com^
 ||metrics.thefork.com^
@@ -3742,6 +3745,7 @@
 ||telemetry.api.playstation.com^
 ||telemetry.appex.bing.net^
 ||telemetry.canva.com^
+||telemetry.commonspirit.org^
 ||telemetry.firez.one^
 ||telemetry.microsoft.com^
 ||telemetry.nav.no^
