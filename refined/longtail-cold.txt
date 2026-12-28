@@ -4,7 +4,7 @@
 ! TimeUpdated: 2026-12-25T23:05:56+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 15004
+! Total lines: 14997
 
 ||0013.cc^
 ||001union.com^
@@ -998,7 +998,6 @@
 ||adrotator.se^
 ||ads1.lfengmobile.com^
 ||ads2.opensubtitles.org^
-||ads8.com^
 ||adsadvisor.io^
 ||adsame1.cnr.cn^
 ||adsbro.com^
@@ -2265,7 +2264,6 @@
 ||bmcm.pw^
 ||bmjjs.xzw.com^
 ||bmnr.pw^
-||bmst.pw^
 ||bmw100.cn^
 ||bmw2ep.paomifen.cn^
 ||bn.coupocket.com^
@@ -2654,7 +2652,6 @@
 ||care5alea.com^
 ||carpcw.com^
 ||cartoon.hardalist.com^
-||cartstack.com^
 ||cast9half.com^
 ||castplatform.com^
 ||cat.dashabi.in^
@@ -3804,7 +3801,6 @@
 ||dmqykw.thirtymall.com^
 ||dmtrck.com^
 ||dmtu.0m31a.cn^
-||dmxleo.com^
 ||dn-growing.qbox.me^
 ||dnjj.mobi^
 ||dnset.com^
@@ -8436,7 +8432,6 @@
 ||lqklml.amikado.com^
 ||lrdxki.hakutou-shop.com^
 ||lrevfhmp.cn^
-||lrslovakia.wolterskluwer.com^
 ||ls9x.pk965.com^
 ||lsad.net^
 ||lsdm.co^
@@ -10095,7 +10090,6 @@
 ||murdoog.com^
 ||murroliving.com.cn^
 ||musthird.com^
-||mutinyhq.com^
 ||mutinyhq.io^
 ||muzsj.com^
 ||mvad.com^
@@ -10275,6 +10269,7 @@
 ||nexioniect.com^
 ||nextlnk9.com^
 ||nexusedgeio.com^
+||nexx360-static.io^
 ||nfh.cnshef.com^
 ||ngmco.net^
 ||ngtraveler.com.cn^
@@ -10621,6 +10616,7 @@
 ||p.m5bn.com^
 ||p.meilentrio.de^
 ||p.mendoc.cn^
+||p.midbound.net^
 ||p.niudashu.com^
 ||p.qiailm.com^
 ||p.qijijs.top^
@@ -10678,7 +10674,6 @@
 ||parametre.online^
 ||parents.app.playosmo.com^
 ||partenaireslld.temsys.fr^
-||particularaudience.com^
 ||partner-staging.miso.kr^
 ||partner.dw.com^
 ||partner.librarius.com.ua^
@@ -12276,7 +12271,6 @@
 ||smart-pixl.com^
 ||smart-way2.com.cn^
 ||smartasset.com^
-||smartclip-services.com^
 ||smartcookies.it^
 ||smartermail.host^
 ||smarteucookiebanner.upsell-apps.com^
@@ -14181,7 +14175,6 @@
 ||wescam.info^
 ||west001.com^
 ||westevents.presidio.com^
-||wewomedia.com^
 ||weyyae.com^
 ||wfhxssg.com^
 ||wghjq.cn^
