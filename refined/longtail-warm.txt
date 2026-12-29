@@ -1,7 +1,7 @@
 ! Title: anti-AD refined - longtail-warm
 ! Description: legacy unknown-owner domains with a positive signal (shared root, brand in core, ad/tracking token, or public blocklist). Split from antiad-deduped.txt; the original subscription is unchanged.
-! Version: 20261225230556649568956
-! TimeUpdated: 2026-12-25T23:05:56+00:00
+! Version: 20261229020054227496088
+! TimeUpdated: 2026-12-29T02:00:54+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
 ! Total lines: 5154
@@ -442,7 +442,6 @@
 ||ads5-normal-lf.zijieapi.com^
 ||ads5-normal-lq.zijieapi.com^
 ||ads5-normal.zijieapi.com^
-||ads8.com^
 ||ads80.com^
 ||adsapp.dahlmessenger.com^
 ||adsapp.stage.telega.info^
@@ -2020,6 +2019,7 @@
 ||get.spot.so^
 ||getdeviceinf.com^
 ||getpush.net^
+||getsentry.com^
 ||getui.cn^
 ||getwil.com^
 ||getwoohoo.com^
@@ -3119,7 +3119,6 @@
 ||mtrace.ysp.cctv.cn^
 ||mtxsk.com^
 ||muni360.com^
-||mutinyhq.com^
 ||mx.eneba.com^
 ||mx.happ.social^
 ||mx.information.maileva.com^
@@ -3204,6 +3203,7 @@
 ||nordicsbtaenrolment.americanexpress.co.uk^
 ||norm0care.com^
 ||norma-external-collect.meizu.com^
+||northbeam.io^
 ||notice.t-mobile.com^
 ||notificaciones-web.com^
 ||notifications.viafoura.co^

@@ -1,10 +1,10 @@
 ! Title: anti-AD refined - longtail-cold
 ! Description: remaining legacy unknown-owner domains with no positive signal. Split from antiad-deduped.txt; the original subscription is unchanged.
-! Version: 20261225230556649568956
-! TimeUpdated: 2026-12-25T23:05:56+00:00
+! Version: 20261229020054227496088
+! TimeUpdated: 2026-12-29T02:00:54+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 14997
+! Total lines: 14994
 
 ||0013.cc^
 ||001union.com^
@@ -998,6 +998,7 @@
 ||adrotator.se^
 ||ads1.lfengmobile.com^
 ||ads2.opensubtitles.org^
+||ads8.com^
 ||adsadvisor.io^
 ||adsame1.cnr.cn^
 ||adsbro.com^
@@ -5428,7 +5429,6 @@
 ||getreview.pl^
 ||gets.myoyster.mx^
 ||getscoutapp.com^
-||getsentry.com^
 ||getsitecontrol.com^
 ||getsocialbar.com^
 ||getstatistics.se^
@@ -9630,7 +9630,6 @@
 ||marketing.objectpartners.com^
 ||marketing.ocozzio.com^
 ||marketing.omegahms.com^
-||marketing.onclive.com^
 ||marketing.opexanalytics.com^
 ||marketing.paysafe.com^
 ||marketing.peerapp.com^
@@ -9643,7 +9642,6 @@
 ||marketing.promotiv.se^
 ||marketing.promotivnordics.dk^
 ||marketing.pureaircontrols.com^
-||marketing.qualificationcheck.com^
 ||marketing.questforum.org^
 ||marketing.rapidlockingsystem.com^
 ||marketing.revgroup.com^
@@ -10090,6 +10088,7 @@
 ||murdoog.com^
 ||murroliving.com.cn^
 ||musthird.com^
+||mutinyhq.com^
 ||mutinyhq.io^
 ||muzsj.com^
 ||mvad.com^
@@ -10326,7 +10325,6 @@
 ||nonissue.com^
 ||nordics.atradius.com^
 ||norex-app.paihealth.no^
-||northbeam.io^
 ||northstartravelmedia.com^
 ||nossl.segfault.net^
 ||notbak.com^
@@ -13876,7 +13874,6 @@
 ||verify.test.spin.app^
 ||verisoul.ai^
 ||verizon-branch.locationlabs.com^
-||veryboys.com^
 ||vetxanh.edu.vn^
 ||vg247-uk.vg247.com^
 ||vgavzy.spierandmackay.com^

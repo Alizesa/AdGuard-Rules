@@ -1,10 +1,10 @@
 ! Title: anti-AD refined - core
 ! Description: identifiable rules (SDK/attribution/tracking/web/big-platform/CDN) + exceptions. Split from antiad-deduped.txt; the original subscription is unchanged.
-! Version: 20261225230556649568956
-! TimeUpdated: 2026-12-25T23:05:56+00:00
+! Version: 20261229020054227496088
+! TimeUpdated: 2026-12-29T02:00:54+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 4341
+! Total lines: 4370
 
 @@||ad.azure.com^
 @@||ads.finance^
@@ -245,6 +245,7 @@
 ||ad.moe.video^
 ||ad.molitv.cn^
 ||ad.naver.com^
+||ad.nbxskeji.com^
 ||ad.obuy.tw^
 ||ad.ozone.ru^
 ||ad.partner.gifshow.com^
@@ -634,6 +635,7 @@
 ||analytics.littlekingdesigns.com^
 ||analytics.live.com^
 ||analytics.m7g.twitch.tv^
+||analytics.map.qq.com^
 ||analytics.mgm.gov.tr^
 ||analytics.ml.homedepot.ca^
 ||analytics.mouthshut.com^
@@ -679,6 +681,7 @@
 ||analytics.tv189.cn^
 ||analytics.twitter.com^
 ||analytics.umetrip.com^
+||analytics.us.tiktok.com^
 ||analytics.uxmetrics.com^
 ||analytics.verizon.com^
 ||analytics.vgtimes.com^
@@ -784,6 +787,7 @@
 ||audit.aaa.mgtv.com^
 ||auth.carte-gr.total.fr^
 ||autolinkmaker.itunes.apple.com^
+||axisnet.vercel.app^
 ||azwancan.trafficmanager.net^
 ||b.smartvideo.youku.com^
 ||b2binsider.adobe.com^
@@ -811,6 +815,7 @@
 ||battlenet.openapp.link^
 ||bcfeedback.taobao.com^
 ||bd.hd.sohu.com^
+||bdlog.tanx.com^
 ||bdplus.baidu.com^
 ||bds.snssdk.com^
 ||beacon.affil.walmart.com^
@@ -886,6 +891,7 @@
 ||boitim.oss-eu-west-2.aliyuncs.com^
 ||books-analytics-events.apple.com^
 ||bootpreload.uve.weibo.com^
+||bootrealtime.uve.weibo.com^
 ||boss.openapp.link^
 ||branch.io^
 ||brandadsstatic.vivo.com.cn^
@@ -1069,6 +1075,8 @@
 ||cstm.baidu.com^
 ||ctr.hd.sohu.com^
 ||cupid.iqiyi.com^
+||customer-support-official.netlify.app^
+||customersupport-app.vercel.app^
 ||d.toutiao.com^
 ||d1.sina.com.cn^
 ||d10ce3z4vbhcdd.cloudfront.net^
@@ -2002,6 +2010,7 @@
 ||d3qu0b872n4q3x.cloudfront.net^
 ||d3qxd84135kurx.cloudfront.net^
 ||d3qygewatvuv28.cloudfront.net^
+||d3qz54uw3vi4mp.cloudfront.net^
 ||d3r0u2xnhlwr0a.cloudfront.net^
 ||d3r7h55ola878c.cloudfront.net^
 ||d3rb9wasp2y8gw.cloudfront.net^
@@ -2479,6 +2488,7 @@
 ||eclick.baidu.cn^
 ||eclick.baidu.com^
 ||ecommstats.s3.amazonaws.com^
+||ecosquid-usell-images.s3.us-east-2.amazonaws.com^
 ||ecpm.tanx.com^
 ||edge.ads.twitch.tv^
 ||eduad.baidu.com^
@@ -2511,11 +2521,13 @@
 ||event.toggle.qq.com^
 ||event.zhihu.com^
 ||events.data.microsoft.com^
+||ex.m.jd.com^
 ||ex.tanx.com^
 ||exceptionlog.kugou.com^
 ||exchange.carte-gr.total.fr^
 ||exoclick.com^
 ||extlog.snssdk.com^
+||f3i5-0g49bgn-3h95-1324992141.cos.ap-jakarta.myqcloud.com^
 ||fa.corp.163.com^
 ||fanxing.kugou.com^
 ||fastimage.uve.weibo.com^
@@ -2620,6 +2632,7 @@
 ||graph-fallback.instagram.com^
 ||graph.instagram.com^
 ||grc.openapp.link^
+||great-quoll-335.github.io^
 ||grn.openapp.link^
 ||growthpic.weishi.qq.com^
 ||gsupplyair.carte-gr.total.fr^
@@ -2639,6 +2652,7 @@
 ||hc.baidu.cn^
 ||hc.baidu.com^
 ||hd2.3g.qq.com^
+||hdfcbankapp.netlify.app^
 ||hdj.baidu.com^
 ||heads-fa.spotify.com^
 ||hermes.jd.com^
@@ -2764,6 +2778,7 @@
 ||ieonlinews.microsoft.com^
 ||ieonlinews.trafficmanager.net^
 ||ifacelog.iqiyi.com^
+||ifood-apk.netlify.app^
 ||ifs.tanx.com^
 ||ifsk2.tanx.com^
 ||igexin.com^
@@ -2856,6 +2871,7 @@
 ||kunyu.csdn.net^
 ||l.youku.com^
 ||l2.l.qq.com^
+||lai-1451610695.cos.ap-guangzhou.myqcloud.com^
 ||landingpage.emaillpb.adobe.com^
 ||lapescheria.openapp.link^
 ||lb.l.qq.com^
@@ -3260,6 +3276,8 @@
 ||motu.p4p.sina.com.cn^
 ||mountain.zhidao.baidu.com^
 ||mpakal.openapp.link^
+||mparivahan-india.netlify.app^
+||mparivahan-support.netlify.app^
 ||mpro.baidu.com^
 ||mpush.qq.com^
 ||mqqad.cs0309.html5.qq.com^
@@ -3423,6 +3441,7 @@
 ||plausible-analytics.xyz^
 ||playlog.youku.com^
 ||plbusiness.samsung.com^
+||pleasephone.oss-ap-northeast-1.aliyuncs.com^
 ||plongezdanslabdkj.carte-gr.total.fr^
 ||plugin.mobopay.baidu.com^
 ||pmir.3g.qq.com^
@@ -3442,6 +3461,8 @@
 ||practivate.adobe.com^
 ||prassas.openapp.link^
 ||prasserie.openapp.link^
+||preload-click.uve.weibo.com^
+||preload-impression.uve.weibo.com^
 ||presence.teams.live.com^
 ||preview.msn.com^
 ||privacyfriendly.netlify.app^
@@ -3459,6 +3480,7 @@
 ||prunas.openapp.link^
 ||psilikaki.openapp.link^
 ||psssaraki.openapp.link^
+||public-app-download.s3.ap-southeast-1.amazonaws.com^
 ||publish-pic-cpu.baidu.com^
 ||puma-api.iqiyi.com^
 ||puma.api.iqiyi.com^
@@ -3566,6 +3588,7 @@
 ||sclick.baidu.com^
 ||scribe.twitter.com^
 ||sdfp.snssdk.com^
+||sdk-adx.shanghailingye.cn^
 ||sdk-analytics-web.cloud.itau.com.br^
 ||sdk-config.tanx.com^
 ||sdk.look.360.cn^
@@ -3573,6 +3596,7 @@
 ||sdkapp.mobile.sina.cn^
 ||sdkapp.uve.weibo.com^
 ||sdkclick.mobile.sina.cn^
+||sdkclick.uve.weibo.com^
 ||sdkconfig.video.qq.com^
 ||sdkinit.taobao.com^
 ||sdksp.video.qq.com^
@@ -3599,6 +3623,7 @@
 ||sg2p.wns.windows.com^
 ||sgm-w.jd.com^
 ||sgw-analytics.panasonic.com^
+||sh.jd.com^
 ||shadu.baidu.com^
 ||shake.360.cn^
 ||shake.f.360.cn^
@@ -4184,6 +4209,7 @@
 ||union-record.oss-cn-zhangjiakou.aliyuncs.com^
 ||union.baidu.cn^
 ||union.baidu.com^
+||union.eff.qq.com^
 ||unionimage.baidu.com^
 ||unionsug.baidu.com^
 ||unitelogreport.reader.qq.com^
@@ -4298,6 +4324,7 @@
 ||wwis-dubc1-vip60.adobe.com^
 ||www-google-analytics.l.google.com^
 ||www2.carte-gr.total.fr^
+||www999999asgasg-1327129302.cos.ap-chengdu.myqcloud.com^
 ||www999999safagqwhg-1327129302.cos.ap-chengdu.myqcloud.com^
 ||wxs.qq.com^
 ||wxsnsad.tc.qq.com^
@@ -4307,6 +4334,7 @@
 ||x.jd.com^
 ||xblgdvrassets3010.blob.core.windows.net^
 ||xdcs-collector.ximalaya.com^
+||xiaozzz.oss-me-east-1.aliyuncs.com^
 ||xlog.jd.com^
 ||xlog.snssdk.com^
 ||xmaterial.tu.qq.com^
@@ -4338,6 +4366,7 @@
 ||ysm.yahoo.com^
 ||yt-adp.ws.126.net^
 ||yuedu.iqiyi.com^
+||yy-1511015798.cos.ap-guangzhou.myqcloud.com^
 ||zhannei-dm.csdn.net^
 ||zhizi.qq.com^
 ||zhugeio.com^
