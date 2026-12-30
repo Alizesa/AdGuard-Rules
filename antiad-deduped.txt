@@ -4,7 +4,7 @@
 ! TimeUpdated: 2026-12-29T02:00:54+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 27125
+! Total lines: 27126
 
 ! Source: https://anti-ad.net/adguard.txt
 ! Deduplicated against AdGuard official filters - keep these enabled in the AdGuard app:
@@ -4677,6 +4677,7 @@
 ||ssl.bsriedu.cn^
 ||bsrkt.com^
 ||bsshw.net^
+||aff.bstatic.com^
 ||bstn-14-ma.com^
 ||marketing.bswift.com^
 ||mobile.bswift.com^

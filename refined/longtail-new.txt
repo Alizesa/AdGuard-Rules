@@ -4,7 +4,7 @@
 ! TimeUpdated: 2026-12-29T02:00:54+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 2607
+! Total lines: 2608
 
 ||0.net.easyjet.com^
 ||0utpusetup.tos-cn-shanghai.volces.com^
@@ -137,6 +137,7 @@
 ||adsmartget.datads.cn^
 ||adtng.com^
 ||aesus.so-net.ne.jp^
+||aff.bstatic.com^
 ||affiliates.purevpn.com^
 ||ahfzzc.konfio.mx^
 ||ai.net.anwalt.de^

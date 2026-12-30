@@ -4,7 +4,7 @@
 ! TimeUpdated: 2026-12-29T02:00:54+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 14994
+! Total lines: 14991
 
 ||0013.cc^
 ||001union.com^
@@ -5042,7 +5042,6 @@
 ||fkondate.com^
 ||flaghit.com^
 ||flashgroup.com^
-||flashx.cc^
 ||flaviar.com^
 ||flavors.firmenich.com^
 ||fleet-eml.postmates.com^
@@ -9805,7 +9804,6 @@
 ||meet3monk.com^
 ||meetrics.com^
 ||megabanners.cf^
-||megajoy.com^
 ||megpacokjce.bid^
 ||megpxs.com^
 ||meigeer.com.cn^
@@ -14963,7 +14961,6 @@
 ||ztd.szkdst.com^
 ||zuanke123.com^
 ||zubovskaya-banya.ru^
-||zuche321.com^
 ||zudopk.callondoc.com^
 ||zunmi.cn^
 ||zuzab.com^

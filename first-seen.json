@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "bootstrap": "2026-08-12",
  "history_version": 2,
  "domains": {
@@ -2097,6 +2097,7 @@
   "afd.baidu.com": "2026-08-13",
   "afd.l.google.com": "2026-08-12",
   "afdconf.baidu.com": "2026-08-12",
+  "aff.bstatic.com": "2026-12-30",
   "aff.simibo.net": "2026-08-12",
   "affilate.hh.ru": "2026-08-12",
   "affiliate.logitravel.com": "2026-08-12",
