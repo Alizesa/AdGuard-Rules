@@ -226,14 +226,20 @@ https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/supplement.txt
 
 ## 手动运行
 
+AdGuard 官方下载端点失败时，改从官方 FiltersRegistry 仓库读取同一套 Android optimized 构建；
+两处都失败则停止，不继续生成订阅。
+
 ```bash
 # 需要 Python 3.8+
 set -e  # 任一步失败即停止，避免继续处理旧文件或不完整的下载
 mkdir -p lists
 curl -fsSL -o lists/anti-ad.txt https://anti-ad.net/adguard.txt
 for id in 2 3 11 19 20 21 224; do
-  curl -fsSL -o "lists/adguard_${id}.txt" \
-    "https://filters.adtidy.org/android/filters/${id}_optimized.txt"
+  if ! curl -fsSL --retry 3 --max-time 120 -o "lists/adguard_${id}.txt" \
+    "https://filters.adtidy.org/android/filters/${id}_optimized.txt"; then
+    curl -fsSL --retry 3 --retry-all-errors --max-time 120 -o "lists/adguard_${id}.txt" \
+      "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/platforms/android/filters/${id}_optimized.txt"
+  fi
 done
 curl -fsSL -o lists/adguard_15.txt https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt
 # 可选：warm/cold 拆分用的公开列表（缺省时跳过对应信号）
