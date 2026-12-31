@@ -53,8 +53,13 @@ jobs:
           # public blocklists used only as a warm signal for longtail split
           curl -fsSL --retry 3 --max-time 120 -o lists/oisd-small.txt \
             https://small.oisd.nl/
-          curl -fsSL --retry 3 --max-time 120 -o lists/hagezi-multi.txt \
-            https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/multi.txt
+          # The maintainer publishes the same NORMAL list outside GitHub.
+          if ! curl -fsSL --retry 3 --max-time 120 -o lists/hagezi-multi.txt \
+            https://hagezi-mirror.dnsbunker.org/adblock/multi.txt; then
+            echo "::warning::HaGeZi NORMAL: build mirror download failed; trying the official GitLab mirror"
+            curl -fsSL --retry 3 --retry-all-errors --max-time 120 -o lists/hagezi-multi.txt \
+              https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock/multi.txt
+          fi
           wc -l lists/*.txt
 
       - name: Run deduplication

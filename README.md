@@ -228,6 +228,7 @@ https://raw.githubusercontent.com/Alizesa/AdGuard-Rules/main/supplement.txt
 
 AdGuard 官方下载端点失败时，改从官方 FiltersRegistry 仓库读取同一套 Android optimized 构建；
 两处都失败则停止，不继续生成订阅。
+HaGeZi NORMAL 使用作者的构建镜像，下载失败时改用官方 GitLab 镜像；两处都失败也会停止。
 
 ```bash
 # 需要 Python 3.8+
@@ -244,7 +245,11 @@ done
 curl -fsSL -o lists/adguard_15.txt https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt
 # 可选：warm/cold 拆分用的公开列表（缺省时跳过对应信号）
 curl -fsSL -o lists/oisd-small.txt https://small.oisd.nl/
-curl -fsSL -o lists/hagezi-multi.txt https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/multi.txt
+if ! curl -fsSL --retry 3 --max-time 120 -o lists/hagezi-multi.txt \
+  https://hagezi-mirror.dnsbunker.org/adblock/multi.txt; then
+  curl -fsSL --retry 3 --retry-all-errors --max-time 120 -o lists/hagezi-multi.txt \
+    https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock/multi.txt
+fi
 python scripts/dedupe.py
 # 首次运行或迁移旧版首见状态时需要完整的 Git 历史
 python scripts/build_refined.py --bootstrap-if-needed
