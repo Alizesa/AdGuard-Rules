@@ -1,10 +1,10 @@
 ! Title: anti-AD refined - longtail-cold
 ! Description: remaining legacy unknown-owner domains with no positive signal. Split from antiad-deduped.txt; the original subscription is unchanged.
-! Version: 20261229020054227496088
-! TimeUpdated: 2026-12-29T02:00:54+00:00
+! Version: 20261231234738218724856
+! TimeUpdated: 2026-12-31T23:47:38+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 14991
+! Total lines: 14984
 
 ||0013.cc^
 ||001union.com^
@@ -332,7 +332,6 @@
 ||4name.com^
 ||4o.cc^
 ||4rw6x0b.cn^
-||4wad.com^
 ||4xhyr.shuimujinggong.com^
 ||5.5ppt.net^
 ||5.qqm98.com^
@@ -522,7 +521,6 @@
 ||849558.com^
 ||85058s.com^
 ||859377.com^
-||85un.com^
 ||86.cc^
 ||861ht.com^
 ||863my.com^
@@ -534,7 +532,6 @@
 ||888.jiuwanwang.com^
 ||888zr022.com^
 ||88cncc.com^
-||88cpc.com^
 ||88hs.net^
 ||88infra-strat.com^
 ||88nu.info^
@@ -913,8 +910,11 @@
 ||actsdk.idreamsky.com^
 ||acxiom-online.com^
 ||acxiomapac.com^
+||ad1.udn.com^
 ||ad1.yangjinyou.com^
+||ad2.udn.com^
 ||ad2.yangjinyou.com^
+||ad4.udn.com^
 ||ad5lm.net^
 ||ad7.tagphi.net^
 ||adanxing.com^
@@ -1094,7 +1094,6 @@
 ||aiia.xin^
 ||aiks.wang^
 ||aima.shouhome.com^
-||aima.weathercn.com^
 ||ainu.intel.cn^
 ||ainu.intel.co.uk^
 ||ainu.intel.com.au^
@@ -2038,6 +2037,7 @@
 ||bannera.kingsoft-office-service.com^
 ||bannerconnect.com^
 ||baobaoshiye.com.cn^
+||baoyatu.cc^
 ||barginginfrance.net^
 ||barrister.org.cn^
 ||baseniao.com.cn^
@@ -4781,6 +4781,7 @@
 ||engageru.3mrussia.ru^
 ||engageru2.3mrussia.ru^
 ||engagio.com^
+||engine.dcad01.com^
 ||engine.liandaomobi.com^
 ||engine.tuicoco.com^
 ||enquoted.com^
@@ -5914,10 +5915,8 @@
 ||haoyangmao.ltd^
 ||haoyoushuo.cn^
 ||haozhuangji.com^
-||happybao.com.cn^
 ||harpra-companion-test.harvinar.com^
 ||harpra-companion.harvinar.com^
-||hashing.win^
 ||hashvault.pro^
 ||hats.haibao.cn^
 ||hauchi.com.tw^
@@ -6884,7 +6883,6 @@
 ||jias.haotxt.com^
 ||jiawen88.com^
 ||jiaxinkang.cn^
-||jiayuwl.com^
 ||jiehunmishu.com^
 ||jieku.com^
 ||jielou.net^
@@ -9317,7 +9315,6 @@
 ||m.wdeie.com^
 ||m.wdiur.com^
 ||m.wduis.com^
-||m.weboser.com^
 ||m.wervp.com^
 ||m.wgewj.cn^
 ||m.wh723.cn^
@@ -9731,7 +9728,6 @@
 ||maysunmedia.com^
 ||mbads.paas.cmbchina.com^
 ||mbai.cn^
-||mbd.weathercn.com^
 ||mbljpu9.com^
 ||mbotvisit.com^
 ||mbs.weathercn.com^
@@ -10266,7 +10262,6 @@
 ||nexioniect.com^
 ||nextlnk9.com^
 ||nexusedgeio.com^
-||nexx360-static.io^
 ||nfh.cnshef.com^
 ||ngmco.net^
 ||ngtraveler.com.cn^
@@ -10722,7 +10717,6 @@
 ||pdiinfo.com.cn^
 ||pdjyzx.com^
 ||pdmntn.com^
-||pds-midea.com^
 ||pdsxp.cn^
 ||pdxor02.com^
 ||pe.txbe.at^
@@ -10826,7 +10820,6 @@
 ||pic2016.5442.com^
 ||pica-juicy.picacomic.com^
 ||picture.duokan.com^
-||pigewang.com.cn^
 ||pigvideo.cn^
 ||pigvideo.com.cn^
 ||pikacn.com^
@@ -11167,6 +11160,7 @@
 ||pxl2015x1.com^
 ||pxmzlk.redfin.com^
 ||py.wikigifth.com^
+||pyerc.com^
 ||pyk.in-neo.cn^
 ||pymx5.com^
 ||pywiia.lfmall.co.kr^
@@ -11220,7 +11214,6 @@
 ||qihaoqu.com^
 ||qimgg.com^
 ||qincai.info^
-||qinchugudao.com^
 ||qinghua.cc^
 ||qinghyx.com^
 ||qingqu.la^
@@ -11985,7 +11978,6 @@
 ||seniorliving.smithcrossing.org^
 ||sense.cliexa.com^
 ||sensorsdata.ruguoapp.com^
-||sentry-cdn.com^
 ||sentry-cdn.top^
 ||sentry.bhbapp.cn^
 ||sentry.siepomaga.pl^
@@ -12921,6 +12913,7 @@
 ||talk.stitch.cam^
 ||tally.bizanalyst.in^
 ||tamedbc.roska.fr^
+||tangchaohes.cn^
 ||tanjs.com^
 ||tanv.com^
 ||tanwanyx.com^
@@ -13090,6 +13083,7 @@
 ||tfs.zhamm.cn^
 ||tfssl.caohua.com^
 ||tfy.sswip.cn^
+||tg.1155t.cn^
 ||tg.bwc178.com^
 ||tg.m.37.com^
 ||tg.qilashou.com^
@@ -13104,7 +13098,6 @@
 ||thanecityfc.spyn.co^
 ||thank-you.io^
 ||thecounter.com^
-||theholidayroads.com^
 ||thejierou.net^
 ||thekat.se^
 ||thelovebucks.com^
@@ -14392,6 +14385,7 @@
 ||xchmai.com^
 ||xcojhb.unitysquare.co.kr^
 ||xcvf.info^
+||xcx.dcad01.com^
 ||xcy8.com^
 ||xcycm.com^
 ||xdadang.com^
@@ -14421,7 +14415,6 @@
 ||xiaobeier.cn^
 ||xiaocai-rookie.info^
 ||xiaohead.com^
-||xiaohuangshu.me^
 ||xiaohui2.cn^
 ||xiaomeihq.info^
 ||xiaomengquan.cn^
