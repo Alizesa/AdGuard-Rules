@@ -1,10 +1,10 @@
 ! Title: anti-AD refined - core
 ! Description: identifiable rules (SDK/attribution/tracking/web/big-platform/CDN) + exceptions. Split from antiad-deduped.txt; the original subscription is unchanged.
-! Version: 20261229020054227496088
-! TimeUpdated: 2026-12-29T02:00:54+00:00
+! Version: 20261231234738218724856
+! TimeUpdated: 2026-12-31T23:47:38+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 4370
+! Total lines: 4368
 
 @@||ad.azure.com^
 @@||ads.finance^
@@ -401,6 +401,7 @@
 ||ads.sina.com^
 ||ads.sohu.com^
 ||ads.tikpage.com^
+||ads.tiktok.com^
 ||ads.tripod.lycos.co.uk^
 ||ads.tripod.lycos.de^
 ||ads.tripod.lycos.es^
@@ -773,7 +774,6 @@
 ||applog.yiche.com^
 ||appsecurezomation.carte-gr.total.fr^
 ||appsflyer.com^
-||appsflyersdk.com^
 ||arc.msn.com^
 ||art.carte-gr.total.fr^
 ||as.baidu.cn^
@@ -1075,7 +1075,6 @@
 ||cstm.baidu.com^
 ||ctr.hd.sohu.com^
 ||cupid.iqiyi.com^
-||customer-support-official.netlify.app^
 ||customersupport-app.vercel.app^
 ||d.toutiao.com^
 ||d1.sina.com.cn^
@@ -1734,7 +1733,6 @@
 ||d2uy8iq3fi50kh.cloudfront.net^
 ||d2uyi99y1mkn17.cloudfront.net^
 ||d2v02itv0y9u9t.cloudfront.net^
-||d2v3ds9n0260ed.cloudfront.net^
 ||d2v4wf9my00msd.cloudfront.net^
 ||d2va1d0hpla18n.cloudfront.net^
 ||d2vmavw0uawm2t.cloudfront.net^
@@ -2632,7 +2630,6 @@
 ||graph-fallback.instagram.com^
 ||graph.instagram.com^
 ||grc.openapp.link^
-||great-quoll-335.github.io^
 ||grn.openapp.link^
 ||growthpic.weishi.qq.com^
 ||gsupplyair.carte-gr.total.fr^
@@ -2652,7 +2649,6 @@
 ||hc.baidu.cn^
 ||hc.baidu.com^
 ||hd2.3g.qq.com^
-||hdfcbankapp.netlify.app^
 ||hdj.baidu.com^
 ||heads-fa.spotify.com^
 ||hermes.jd.com^
@@ -2771,6 +2767,7 @@
 ||iask.qq.com^
 ||ic.snssdk.com^
 ||ichnaea-web.netflix.com^
+||idfcfirstbank.vercel.app^
 ||idm-su.baidu.com^
 ||idm.bce.baidu.com^
 ||iebar.baidu.com^
@@ -3211,7 +3208,6 @@
 ||metrics.thingsremembered.com^
 ||metrics.ticketmaster.com^
 ||metrics.timberland.com^
-||metrics.timeinc.net^
 ||metrics.tlc.com^
 ||metrics.tntdrama.com^
 ||metrics.toolbox.inter-ikea.com^
@@ -3277,6 +3273,8 @@
 ||mountain.zhidao.baidu.com^
 ||mpakal.openapp.link^
 ||mparivahan-india.netlify.app^
+||mparivahan-nextgen.netlify.app^
+||mparivahan-official.netlify.app^
 ||mparivahan-support.netlify.app^
 ||mpro.baidu.com^
 ||mpush.qq.com^
@@ -3584,6 +3582,7 @@
 ||saxs.sina.cn^
 ||saxs.sina.com.cn^
 ||sbeacon.sina.com.cn^
+||sbigeneral.netlify.app^
 ||scdown.qq.com^
 ||sclick.baidu.com^
 ||scribe.twitter.com^
@@ -3664,7 +3663,6 @@
 ||sofire.bdstatic.com^
 ||soft.data.weather.360.cn^
 ||softdl4.360.cn^
-||sovrn.com^
 ||spam.carte-gr.total.fr^
 ||spcode.baidu.cn^
 ||speee-ad.akamaized.net^

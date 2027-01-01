@@ -1,10 +1,10 @@
 ! Title: anti-AD refined - longtail-warm
 ! Description: legacy unknown-owner domains with a positive signal (shared root, brand in core, ad/tracking token, or public blocklist). Split from antiad-deduped.txt; the original subscription is unchanged.
-! Version: 20261229020054227496088
-! TimeUpdated: 2026-12-29T02:00:54+00:00
+! Version: 20261231234738218724856
+! TimeUpdated: 2026-12-31T23:47:38+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 5157
+! Total lines: 5160
 
 ||000dn.com^
 ||00oo00.com^
@@ -104,6 +104,7 @@
 ||466128.com^
 ||46rtpw.ru^
 ||4u.pl^
+||4wad.com^
 ||504pk.com^
 ||51240.com^
 ||5173.pandasuite.io^
@@ -174,8 +175,10 @@
 ||8147563.thekingdom.bk.com^
 ||8147563.your-way.bk.com^
 ||846.move7.com^
+||85un.com^
 ||8820.pandasuite.io^
 ||88210212.com^
+||88cpc.com^
 ||88ng.com^
 ||899v.com^
 ||8d4b.pandasuite.io^
@@ -298,11 +301,8 @@
 ||ad-scope.com.cn^
 ||ad-shield.io^
 ||ad1.greedland.net^
-||ad1.udn.com^
-||ad2.udn.com^
 ||ad2.yam.com^
 ||ad4.mail.ru^
-||ad4.udn.com^
 ||ad4989.co.kr^
 ||ad8.cc^
 ||adabra.com^
@@ -536,6 +536,7 @@
 ||aiea6gaza.com^
 ||aihaoduo.cn^
 ||ailla.abphotos.link^
+||aima.weathercn.com^
 ||aimtell.com^
 ||ainu.intel.co.jp^
 ||ainu.intel.co.kr^
@@ -773,7 +774,6 @@
 ||bali6nora.com^
 ||balkog.withmoment.co.kr^
 ||balmoralmkt.com^
-||baoyatu.cc^
 ||baremetrics.com^
 ||bartender.cc^
 ||bat.maydream.com^
@@ -1743,7 +1743,6 @@
 ||enews.alfaromeo.it^
 ||engagefront.meteomedia.com^
 ||engagement.feedly.com^
-||engine.dcad01.com^
 ||engine.lvehaisen.com^
 ||engine.traceparts.com^
 ||enrichgw.10010.com^
@@ -2020,7 +2019,6 @@
 ||get.spot.so^
 ||getdeviceinf.com^
 ||getpush.net^
-||getsentry.com^
 ||getui.cn^
 ||getwil.com^
 ||getwoohoo.com^
@@ -2184,12 +2182,14 @@
 ||hanlanad.com^
 ||hao123.xywy.com^
 ||hao549.com^
+||happybao.com.cn^
 ||hapying.com^
 ||harm6stop.com^
 ||harman.epoise.com^
 ||harmantest.epoise.com^
 ||harris.ni.com^
 ||hashcoin.co^
+||hashing.win^
 ||hashnest.com^
 ||hashzone.io^
 ||havasedge.com^
@@ -2485,6 +2485,7 @@
 ||jfm4.pop.baofeng.net^
 ||jheva.com^
 ||jianpian.vip^
+||jiayuwl.com^
 ||jiazhua.com^
 ||jiedaibao.com^
 ||jiejg.ifeng.com^
@@ -2890,6 +2891,7 @@
 ||m.mylifetime.com^
 ||m.premier.info.shutterstock.com^
 ||m.topya.com^
+||m.weboser.com^
 ||m.wv26d.cn^
 ||m.xikdn.com^
 ||m.zineworm.com^
@@ -2952,6 +2954,7 @@
 ||mayiad.com^
 ||mazarine-ap.com^
 ||mbaobao.com^
+||mbd.weathercn.com^
 ||mbmgivexdvpajr.com^
 ||mcangelus.com^
 ||mcc-tags.cisco.com^
@@ -3030,7 +3033,6 @@
 ||mission-pub.smart-tv.cn^
 ||mit3app.3.dk^
 ||mitour.de^
-||mitreart.com^
 ||mitt.3.se^
 ||mitt3.3.se^
 ||miui-fxcse.avlyun.com^
@@ -3175,6 +3177,7 @@
 ||newvoice.chiq5.smart-tv.cn^
 ||nexage.com^
 ||nexstep.zdworks.com^
+||nexx360-static.io^
 ||nfwebminer.com^
 ||ng3.ads.warnerbros.com^
 ||ngads.go.com^
@@ -3382,6 +3385,7 @@
 ||pd.sogou.com^
 ||pdfexpert.cc^
 ||pdl.gionee.com^
+||pds-midea.com^
 ||pds.auction.co.kr^
 ||peak2poem.com^
 ||peards.zevvle.com^
@@ -3404,6 +3408,7 @@
 ||pica-ad-api.diwodiwo.xyz^
 ||picis.optum.com^
 ||pig.pupuapi.com^
+||pigewang.com.cn^
 ||pin.hpplay.cn^
 ||pine.clk.click^
 ||ping.anizm.net^
@@ -3583,7 +3588,6 @@
 ||pxlnow.in^
 ||pxlstat.com^
 ||pxsg.pandora.com^
-||pyerc.com^
 ||pzapi-ij.com^
 ||pzapi-kg.com^
 ||pzimff.com^
@@ -3600,6 +3604,7 @@
 ||qfp.intuit.com^
 ||qhl.bealge.sogou.com^
 ||qi.wndlkj.com^
+||qinchugudao.com^
 ||qiyou.com^
 ||qldmga.criteo.work^
 ||qlp.egghead.link^
@@ -4454,7 +4459,6 @@
 ||talkinggame.com^
 ||talkingnews.net^
 ||tamedia.com.tw^
-||tangchaohes.cn^
 ||tank3pull.com^
 ||tansuotv.com^
 ||tao.barstoolsports.com^
@@ -4507,7 +4511,6 @@
 ||test.siriusdecisions.com^
 ||testads.api.my7v.com^
 ||text6film.com^
-||tg.1155t.cn^
 ||tgw.gmx.ch^
 ||tgw.web.de^
 ||th7.cn^
@@ -5066,11 +5069,11 @@
 ||xapi.ozon.com.kz^
 ||xapi.ozon.kz^
 ||xapi.ozon.ru^
-||xcx.dcad01.com^
 ||xedo.me^
 ||xiacaidd.com^
 ||xianliao.me^
 ||xiaohei.com^
+||xiaohuangshu.me^
 ||xibao100.com^
 ||xiongyin.com^
 ||xiti.com^
