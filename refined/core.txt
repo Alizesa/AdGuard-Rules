@@ -1,10 +1,10 @@
 ! Title: anti-AD refined - core
 ! Description: identifiable rules (SDK/attribution/tracking/web/big-platform/CDN) + exceptions. Split from antiad-deduped.txt; the original subscription is unchanged.
-! Version: 20261231234738218724856
-! TimeUpdated: 2026-12-31T23:47:38+00:00
+! Version: 20270101235549808188152
+! TimeUpdated: 2027-01-01T23:55:49+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 4368
+! Total lines: 4369
 
 @@||ad.azure.com^
 @@||ads.finance^
@@ -1410,6 +1410,7 @@
 ||d1wv5x2u0qrvjw.cloudfront.net^
 ||d1x45wsn95e4gp.cloudfront.net^
 ||d1x7c4wlneyax0.cloudfront.net^
+||d1x8z4j3m8tru4.cloudfront.net^
 ||d1xdxiqs8w12la.cloudfront.net^
 ||d1xfq2052q7thw.cloudfront.net^
 ||d1xivydscggob7.cloudfront.net^
@@ -1690,6 +1691,7 @@
 ||d2pxbld8wrqyrk.cloudfront.net^
 ||d2q52i8yx3j68p.cloudfront.net^
 ||d2q7jbv4xtaizs.cloudfront.net^
+||d2q7q67367cbre.cloudfront.net^
 ||d2q9y3krdwohfj.cloudfront.net^
 ||d2qf34ln5axea0.cloudfront.net^
 ||d2qfd8ejsuejas.cloudfront.net^
@@ -3018,7 +3020,6 @@
 ||metrics.1800contacts.com^
 ||metrics.absolute.com^
 ||metrics.agtechnavigator.com^
-||metrics.aircanada.com^
 ||metrics.allaboutyou.com^
 ||metrics.allstate.com^
 ||metrics.americanairlines.cl^
