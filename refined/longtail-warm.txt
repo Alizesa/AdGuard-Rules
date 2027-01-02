@@ -1,7 +1,7 @@
 ! Title: anti-AD refined - longtail-warm
 ! Description: legacy unknown-owner domains with a positive signal (shared root, brand in core, ad/tracking token, or public blocklist). Split from antiad-deduped.txt; the original subscription is unchanged.
-! Version: 20261231234738218724856
-! TimeUpdated: 2026-12-31T23:47:38+00:00
+! Version: 20270101235549808188152
+! TimeUpdated: 2027-01-01T23:55:49+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
 ! Total lines: 5160
@@ -442,6 +442,7 @@
 ||ads5-normal-lf.zijieapi.com^
 ||ads5-normal-lq.zijieapi.com^
 ||ads5-normal.zijieapi.com^
+||ads8.com^
 ||ads80.com^
 ||adsapp.dahlmessenger.com^
 ||adsapp.stage.telega.info^
@@ -772,7 +773,6 @@
 ||baidustatic.com^
 ||bait4role.com^
 ||bali6nora.com^
-||balkog.withmoment.co.kr^
 ||balmoralmkt.com^
 ||baremetrics.com^
 ||bartender.cc^
@@ -2463,6 +2463,7 @@
 ||iskyworker.com^
 ||istreamsche.com^
 ||itracker360.com^
+||itseasy.com^
 ||itservices.ricoh.ch^
 ||itsstats.wp1.site^
 ||ivwbox.de^
@@ -2947,7 +2948,6 @@
 ||match2one.net^
 ||mathtype.cn^
 ||matomo.cloud^
-||matomo3.org^
 ||matt.mercadolivre.com.br^
 ||maxclientstatapi.com^
 ||maxepv.com^

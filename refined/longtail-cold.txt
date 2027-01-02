@@ -1,10 +1,10 @@
 ! Title: anti-AD refined - longtail-cold
 ! Description: remaining legacy unknown-owner domains with no positive signal. Split from antiad-deduped.txt; the original subscription is unchanged.
-! Version: 20261231234738218724856
-! TimeUpdated: 2026-12-31T23:47:38+00:00
+! Version: 20270101235549808188152
+! TimeUpdated: 2027-01-01T23:55:49+00:00
 ! Expires: 1 day (update frequency)
 ! Homepage: https://github.com/Alizesa/AdGuard-Rules
-! Total lines: 14984
+! Total lines: 14983
 
 ||0013.cc^
 ||001union.com^
@@ -998,7 +998,6 @@
 ||adrotator.se^
 ||ads1.lfengmobile.com^
 ||ads2.opensubtitles.org^
-||ads8.com^
 ||adsadvisor.io^
 ||adsame1.cnr.cn^
 ||adsbro.com^
@@ -2027,6 +2026,7 @@
 ||baiwanchuangyi.com^
 ||baiwv.com^
 ||balkarsoftware.cubistech.com^
+||balkog.withmoment.co.kr^
 ||bamautzky.de^
 ||bancopostapremia.bancoposta.it^
 ||bangrongjinfu.com^
@@ -6770,7 +6770,6 @@
 ||itracmediav4.com^
 ||itruni.com^
 ||its-dori.tumblr.com^
-||itseasy.com^
 ||itservices.ricoh.no^
 ||itsmore.cn^
 ||itssprout.com^
@@ -9719,6 +9718,7 @@
 ||matching.targeterra.com^
 ||material.mtty.xin^
 ||math.meistercody.com^
+||matomo3.org^
 ||matterlytics.com^
 ||maui.shakaguide.com^
 ||mavic852.com^
@@ -14827,7 +14827,6 @@
 ||zakelijk.cz.nl^
 ||zakelijkemarkt.vattenfall.nl^
 ||zamar.cn^
-||zamilgroups.com^
 ||zampdsp.com^
 ||zangtui.com^
 ||zaoyx.jrchiji.cn^
